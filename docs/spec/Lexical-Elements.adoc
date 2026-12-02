@@ -61,6 +61,7 @@ constant
 container
 cpu
 default
+deployment
 diagnostic
 dictionary
 do
@@ -86,6 +87,7 @@ high
 hook
 id
 if
+implements
 import
 in
 include
@@ -134,6 +136,7 @@ state
 string
 struct
 sync
+system
 telemetry
 template
 text
