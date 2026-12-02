@@ -72,12 +72,8 @@ For example:
 
 ==== Floating-Point Values
 
-We use the standard rules for IEEE floating-point values to convert
-integer values to and from floating-point values and
-floating-point values to and from each other.
-
 We say that a floating-point value is a *finite number*
-if it is not `+` or `-` `Nan` or `Inf`.
+if it is not `NaN` and is not `+` or `-` `Inf`.
 Attempting any of the following conversions causes an error:
 
 * stem:[T_1] is a floating-point type, stem:[v_1] is not a
@@ -85,11 +81,19 @@ finite number, and stem:[T_2] is an integer type.
 
 * stem:[T_1] is `F64`, stem:[T_2] is `F32`, stem:[v_1]
 is a finite number, and the result of the conversion
-would not be a finite number.
+according to the IEEE 754 standard would not be a finite number.
 
 * stem:[T_1] is a floating-point type, stem:[T_2] is a primitive integer type, 
 stem:[v_1] is a finite number, and stem:[v_1] is larger than the largest value 
 or smaller than the smallest value that may be represented at stem:[T_2].
+
+Otherwise
+
+* A floating-point value is converted to an integer value by taking
+the integer part and dropping the fractional part.
+
+* A floating-point value is converted to a floating-point value
+according to the IEEE 754 standard.
 
 ==== Range Values
 

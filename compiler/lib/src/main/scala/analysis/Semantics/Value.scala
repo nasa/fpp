@@ -3,6 +3,8 @@ package fpp.compiler.analysis
 import fpp.compiler.ast._
 import fpp.compiler.util._
 
+import scala.math.BigDecimal.RoundingMode
+
 /** An FPP value */
 sealed trait Value {
 
@@ -246,11 +248,29 @@ object Value {
 
     override def isZero = (Math.abs(value) < Float.EPSILON)
 
+    def isFinite = java.lang.Double.isFinite(value)
+
     override def convertToDistinctType(t: Type) =
       t.getUnderlyingType match {
-        case Type.PrimitiveInt(kind1) => Some(PrimitiveInt(value.intValue, kind1))
-        case Type.Integer => Some(Integer(value.intValue))
-        case Type.Float(kind1) => Some(Float(value, kind1))
+        case t1 @ Type.PrimitiveInt(kind1) => 
+          if isFinite
+          then
+            val intValue = value.intValue
+            if t1.isValidValue(intValue)
+            then Some(PrimitiveInt(intValue, kind1))
+            else None
+          else None
+        case Type.Integer =>
+          if isFinite
+          then Some(Integer(value.intValue))
+          else None
+        case Type.Float(Type.Float.F64) =>
+          Some(Float(value, Type.Float.F64))
+        case Type.Float(Type.Float.F32) =>
+          val floatValue = Float(value.toFloat, Type.Float.F32)
+          if !isFinite || floatValue.isFinite
+          then Some(floatValue)
+          else None
         case _ => promoteToAggregate(t)
       }
     override def getType = Type.Float(kind)
