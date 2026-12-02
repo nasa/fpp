@@ -142,7 +142,7 @@ object Value {
 
     override def convertToDistinctType(t: Type) =
       t.getUnderlyingType match {
-        case Type.PrimitiveInt(kind1) => Some(PrimitiveInt(value, kind1))
+        case _ : Type.PrimitiveInt => Integer(value).convertToDistinctType(t)
         case Type.Integer => Some(Integer(value))
         case Type.Float(kind1) => Some(Float(value.doubleValue, kind1))
         case _ => promoteToAggregate(t)
@@ -206,7 +206,10 @@ object Value {
 
     override def convertToDistinctType(t: Type) =
       t.getUnderlyingType match {
-        case Type.PrimitiveInt(kind1) => Some(PrimitiveInt(value, kind1))
+        case t1 @ Type.PrimitiveInt(kind1) =>
+          if t1.isValidValue(value)
+          then Some(PrimitiveInt(value, kind1))
+          else None
         case Type.Integer => Some(Integer(value))
         case Type.Float(kind1) => Some(Float(value.doubleValue, kind1))
         case _ => promoteToAggregate(t)

@@ -114,6 +114,7 @@ object Type {
       case PrimitiveInt.Signed => (BigInt(1) << (bitWidth - 1)) - 1
       case PrimitiveInt.Unsigned => (BigInt(1) << bitWidth) - 1
     }
+    def isValidValue(v: BigInt) = v >= minValue && v <= maxValue
   }
 
   object PrimitiveInt {
