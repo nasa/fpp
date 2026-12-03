@@ -11291,6 +11291,19 @@ For example, you can write this:</p>
 </div>
 </div>
 <div class="paragraph">
+<p>The connections in a direct graph specifier are
+<a href="#Writing-Comments-and-Annotations_Annotations">annotatable elements</a>.
+For example, you can write this:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="fpp">connections C {
+  @ This is a pre-annotation
+  a.p -&gt; b.p @&lt; This is a post-annotation
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
 <p>The connections appearing in direct graph specifiers must obey the
 following rules:</p>
 </div>
@@ -18420,7 +18433,7 @@ serialized according to its
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-11-05 08:08:24 -0800
+Last updated 2026-12-03 05:31:40 UTC
 </div>
 </div>
 <script src="code-prettify/run_prettify.js"></script>
