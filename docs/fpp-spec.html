@@ -1112,13 +1112,15 @@ body.book #toc,body.book #preamble,body.book h1.sect0,body.book .sect1>h2{page-b
 <li><a href="#Evaluation_Evaluating-Expressions">23.1. Evaluating Expressions</a></li>
 <li><a href="#Evaluation_Type-Conversion">23.2. Type Conversion</a>
 <ul class="sectlevel3">
-<li><a href="#Evaluation_Type-Conversion_Primitive-and-Non-Primitive-Integer-Values">23.2.1. Primitive and Non-Primitive Integer Values</a></li>
-<li><a href="#Evaluation_Type-Conversion_Primitive-Integer-Values">23.2.2. Primitive Integer Values</a></li>
-<li><a href="#Evaluation_Type-Conversion_Floating-Point-Values">23.2.3. Floating-Point Values</a></li>
-<li><a href="#Evaluation_Type-Conversion_Range-Values">23.2.4. Range Values</a></li>
-<li><a href="#Evaluation_Type-Conversion_String-Values">23.2.5. String Values</a></li>
-<li><a href="#Evaluation_Type-Conversion_Array-Values">23.2.6. Array Values</a></li>
-<li><a href="#Evaluation_Type-Conversion_Structure-Values">23.2.7. Structure Values</a></li>
+<li><a href="#Evaluation_Type-Conversion_Identical-Types">23.2.1. Identical Types</a></li>
+<li><a href="#Evaluation_Type-Conversion_Integer-Values">23.2.2. Integer Values</a></li>
+<li><a href="#Evaluation_Type-Conversion_Primitive-Integer-Values">23.2.3. Primitive Integer Values</a></li>
+<li><a href="#Evaluation_Type-Conversion_Floating-Point-Values">23.2.4. Floating-Point Values</a></li>
+<li><a href="#Evaluation_Type-Conversion_Enumeration-Values">23.2.5. Enumeration Values</a></li>
+<li><a href="#Evaluation_Type-Conversion_Range-Values">23.2.6. Range Values</a></li>
+<li><a href="#Evaluation_Type-Conversion_String-Values">23.2.7. String Values</a></li>
+<li><a href="#Evaluation_Type-Conversion_Array-Values">23.2.8. Array Values</a></li>
+<li><a href="#Evaluation_Type-Conversion_Structure-Values">23.2.9. Structure Values</a></li>
 </ul>
 </li>
 </ul>
@@ -14425,7 +14427,14 @@ described below.</p>
 </ol>
 </div>
 <div class="sect3">
-<h4 id="Evaluation_Type-Conversion_Primitive-and-Non-Primitive-Integer-Values">23.2.1. Primitive and Non-Primitive Integer Values</h4>
+<h4 id="Evaluation_Type-Conversion_Identical-Types">23.2.1. Identical Types</h4>
+<div class="paragraph">
+<p>If \$T_1\$ and \$T_2\$ are
+<a href="#Type-Checking_Identical-Types">identical types</a>, then let \$v_2 = v_1\$.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="Evaluation_Type-Conversion_Integer-Values">23.2.2. Integer Values</h4>
 <div class="paragraph">
 <p>If \$T_1\$ is <em>Integer</em> and \$T_2\$ is a primitive integer type, then
 then check whether the numeric value of
@@ -14455,17 +14464,47 @@ For example:</p>
 </ul>
 </div>
 <div class="paragraph">
+<p>If \$T_1\$ is <em>Integer</em> and \$T_2\$ is a floating-point type, then
+convert the numeric value of \$v_1\$ to \$T_2\$
+according to the IEEE 754 standard.
+If the result of the conversion would not be a
+<a href="#Evaluation_Type-Conversion_Floating-Point-Values">finite number</a>, then an
+error results.
+Otherwise let \$v_2\$ be the result of the conversion.
+For example:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Converting <code>1: Integer</code> to <code>F32</code> yields <code>1.0: F32</code>.</p>
+</li>
+<li>
+<p>Converting <code>0x1000001: Integer</code> to <code>F32</code> yields <code>16777216.0: F32</code>,
+because \$16777217\$ is not representable at <code>F32</code> and is
+rounded to the nearest even value.</p>
+</li>
+<li>
+<p>Converting the <em>Integer</em> value \$10^39\$ to <code>F32</code> causes an error,
+because the result of the conversion is <code>Inf</code>.</p>
+</li>
+<li>
+<p>Converting the <em>Integer</em> value \$10^39\$ to <code>F64</code> yields <code>1.0e39: F64</code>.</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect3">
+<h4 id="Evaluation_Type-Conversion_Primitive-Integer-Values">23.2.3. Primitive Integer Values</h4>
+<div class="paragraph">
 <p>If \$T_1\$ is a primitive integer type and \$T_2\$ is
 <em>Integer</em>, then \$v_2\$ is the integer value of \$v_1\$
 at type <em>Integer</em>. For example, converting
 <code>0xFFFF: U32</code> to <em>Integer</em> yields <code>0xFFFF:</code> <em>Integer</em>.</p>
 </div>
-</div>
-<div class="sect3">
-<h4 id="Evaluation_Type-Conversion_Primitive-Integer-Values">23.2.2. Primitive Integer Values</h4>
 <div class="paragraph">
-<p>If \$T_1\$ and \$T_2\$ are both primitive integer types,
-then proceed as if \$T_1\$ were <em>Integer</em>.
+<p>If \$T_1\$ is a primitive integer type and \$T_2\$ is a primitive
+integer type or a floating-point type, then proceed as if \$T_1\$ were
+<em>Integer</em>.
 For example:</p>
 </div>
 <div class="ulist">
@@ -14488,11 +14527,22 @@ For example:</p>
 <li>
 <p>Converting <code>-1: I8</code> to <code>U16</code> causes an error.</p>
 </li>
+<li>
+<p>Converting <code>0x12: U8</code> to <code>F32</code> yields <code>18.0: F32</code>.</p>
+</li>
+<li>
+<p>Converting <code>-1: I8</code> to <code>F64</code> yields <code>-1.0: F64</code>.</p>
+</li>
+<li>
+<p>Converting <code>0xFFFFFFFFFFFFFFFF: U64</code> to <code>F32</code> yields \$2^64\$<code>: F32</code>,
+because \$2^64 - 1\$ is not representable at <code>F32</code> and is rounded to the
+nearest even value.</p>
+</li>
 </ul>
 </div>
 </div>
 <div class="sect3">
-<h4 id="Evaluation_Type-Conversion_Floating-Point-Values">23.2.3. Floating-Point Values</h4>
+<h4 id="Evaluation_Type-Conversion_Floating-Point-Values">23.2.4. Floating-Point Values</h4>
 <div class="paragraph">
 <p>We say that a floating-point value is a <strong>finite number</strong>
 if it is not <code>NaN</code> and is not <code>+</code> or <code>-</code> <code>Inf</code>.
@@ -14511,8 +14561,9 @@ according to the IEEE 754 standard would not be a finite number.</p>
 </li>
 <li>
 <p>\$T_1\$ is a floating-point type, \$T_2\$ is a primitive integer type,
-\$v_1\$ is a finite number, and \$v_1\$ is larger than the largest value
-or smaller than the smallest value that may be represented at \$T_2\$.</p>
+\$v_1\$ is a finite number, and the integer part of \$v_1\$ is larger
+than the largest value or smaller than the smallest value that may be
+represented at \$T_2\$.</p>
 </li>
 </ul>
 </div>
@@ -14522,8 +14573,8 @@ or smaller than the smallest value that may be represented at \$T_2\$.</p>
 <div class="ulist">
 <ul>
 <li>
-<p>A floating-point value is converted to an integer value by taking
-the integer part and dropping the fractional part.</p>
+<p>A floating-point value is converted to an integer value by truncating
+toward zero, i.e., by taking the integer part and dropping the fractional part.</p>
 </li>
 <li>
 <p>A floating-point value is converted to a floating-point value
@@ -14533,7 +14584,36 @@ according to the IEEE 754 standard.</p>
 </div>
 </div>
 <div class="sect3">
-<h4 id="Evaluation_Type-Conversion_Range-Values">23.2.4. Range Values</h4>
+<h4 id="Evaluation_Type-Conversion_Enumeration-Values">23.2.5. Enumeration Values</h4>
+<div class="paragraph">
+<p>If \$T_1\$ is an <a href="#Types_Enum-Types">enum type</a> and \$T_2\$ is a
+<a href="#Types_Internal-Types_Numeric-Types">numeric type</a>, then proceed as if
+\$v_1\$ were its integer value at the
+<a href="#Definitions_Enum-Definitions">representation type</a> of \$T_1\$.
+For example, suppose that <code>E</code> is an enum type with representation type <code>U8</code>
+and enumerated constants <code>A = 3</code> and <code>B = 200</code>.
+Then</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Converting <code>E.A</code> to <code>U16</code> yields <code>3: U16</code>.</p>
+</li>
+<li>
+<p>Converting <code>E.A</code> to <code>F32</code> yields <code>3.0: F32</code>.</p>
+</li>
+<li>
+<p>Converting <code>E.A</code> to <em>Integer</em> yields <code>3:</code> <em>Integer</em>.</p>
+</li>
+<li>
+<p>Converting <code>E.B</code> to <code>I8</code> causes an error, because <code>200: U8</code> cannot
+be converted to <code>I8</code>.</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect3">
+<h4 id="Evaluation_Type-Conversion_Range-Values">23.2.6. Range Values</h4>
 <div class="paragraph">
 <p>If either of \$T_1\$ and \$T_2\$ is a <a href="#Types_Range-Types">range type</a>,
 then do the following:</p>
@@ -14573,7 +14653,7 @@ or floating-point value \$v_1\$ to \$T'_2\$.</p>
 </div>
 </div>
 <div class="sect3">
-<h4 id="Evaluation_Type-Conversion_String-Values">23.2.5. String Values</h4>
+<h4 id="Evaluation_Type-Conversion_String-Values">23.2.7. String Values</h4>
 <div class="paragraph">
 <p>If \$T_1\$ is a string type and \$T_2\$ is a string type,
 then let \$v_2 = v_1\$.</p>
@@ -14587,13 +14667,9 @@ The FPP type system does not perform any truncation.</p>
 </div>
 </div>
 <div class="sect3">
-<h4 id="Evaluation_Type-Conversion_Array-Values">23.2.6. Array Values</h4>
+<h4 id="Evaluation_Type-Conversion_Array-Values">23.2.8. Array Values</h4>
 <div class="paragraph">
-<p>If \$T_2\$ is an array type and \$T_1 = T_2\$, then
-let \$v_2 = v_1\$.</p>
-</div>
-<div class="paragraph">
-<p>Otherwise if \$T_1\$ is
+<p>If \$T_1\$ is
 a numeric type, Boolean type, enum type, or string type
 and \$T_2\$ is an anonymous array type or array type with \$n\$
 elements, then</p>
@@ -14613,8 +14689,8 @@ with value \$w\$ at each element.</p>
 </ol>
 </div>
 <div class="paragraph">
-<p>Otherwise if \$T_1\$ is an anonymous array type and \$T_2\$ is an
-anonymous array type or array type, both with \$n\$ elements, then</p>
+<p>Otherwise if each of \$T_1\$ and \$T_2\$ is an anonymous array type or
+array type, and both have \$n\$ elements, then</p>
 </div>
 <div class="olist arabic">
 <ol class="arabic">
@@ -14636,14 +14712,10 @@ with value \$w_i\$ at each element \$i\$.</p>
 </div>
 </div>
 <div class="sect3">
-<h4 id="Evaluation_Type-Conversion_Structure-Values">23.2.7. Structure Values</h4>
+<h4 id="Evaluation_Type-Conversion_Structure-Values">23.2.9. Structure Values</h4>
 <div class="paragraph">
-<p>If \$T_2\$ is a struct type and \$T_1 = T_2\$, then
-let \$v_2 = v_1\$.</p>
-</div>
-<div class="paragraph">
-<p>Otherwise if \$T_1\$ is an anonymous struct type and \$T_2\$ is
-an anonymous struct type or struct type
+<p>If each of \$T_1\$ and \$T_2\$ is an anonymous struct type or
+struct type
 such that for each member \$m\$ <code>:</code> \$v_m\$ of \$T_1\$ there is a member
 \$m\$ <code>:</code> \$T_m\$ in \$T_2\$, then use the value of \$T_2\$ with
 the following members:</p>
@@ -15025,7 +15097,7 @@ equivalent.</p>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-02 15:10:28 -0800
+Last updated 2026-12-03 14:07:27 -0800
 </div>
 </div>
 <script src="code-prettify/run_prettify.js"></script>
