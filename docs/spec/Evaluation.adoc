@@ -154,24 +154,47 @@ be converted to `I8`.
 If either of stem:[T_1] and stem:[T_2] is a <<Types_Range-Types,range type>>,
 then do the following:
 
-. If stem:[T_1] is a range type and stem:[T_2] is a primitive numeric type, 
-then let stem:[v_2] be the result of 
-<<Evaluation_Type-Conversion,converting>> the primitive integer 
-or floating-point value stem:[v_1] to stem:[T_2].
+. If stem:[T_1] is a range type, then let stem:[T'_1] be the base type of
+stem:[T_1].
+Otherwise let stem:[T'_1 = T_1].
 
-. Otherwise if stem:[T_1] is a primitive integer type or a range type
-and stem:[T_2] is a range type, then
-
-.. Let stem:[T'_2] be the base type of stem:[T_2].
-
-.. Let stem:[v_2] be the result of 
-<<Evaluation_Type-Conversion,converting>> the primitive integer 
-or floating-point value stem:[v_1] to stem:[T'_2].
-
-.. Check that the numeric value of stem:[v_2] is in range for
+. If stem:[T_2] is a range type, then let stem:[T'_2] be the base type of
 stem:[T_2].
+Otherwise let stem:[T'_2 = T_2].
 
-. Otherwise the conversion is invalid.
+. Let stem:[v'_2] be the result of
+<<Evaluation_Type-Conversion,converting>> stem:[v_1] from stem:[T'_1] to
+stem:[T'_2].
+
+. If stem:[T_2] is a range type, then check that the numeric value of
+stem:[v'_2] is in range for stem:[T_2].
+If it is not, then an error results.
+
+. Let stem:[v_2 = v'_2].
+
+Note that stem:[T'_1] and stem:[T'_2] are not range types, so the conversion
+in step 3 is never directly to or from a range type.
+If stem:[T_2] is an array type or struct type, then any range types
+that occur in the element type or member types of stem:[T_2] are handled when
+the element or member values are converted.
+For example:
+
+* Converting `5: Integer` to `U8 in [0: U8, 10: U8]` yields `5: U8`.
+
+* Converting `11: Integer` to `U8 in [0: U8, 10: U8]` causes an error,
+because `11: U8` is not in range.
+
+* Converting `300: Integer` to `U8 in [0: U8, 10: U8]` causes an error,
+because `300: Integer` cannot be converted to `U8`.
+
+* Converting `2.5: F64` to `F32 in [0.0: F32, 10.0: F32]` yields
+`2.5: F32`.
+
+* Converting the value `5: U8` of type `U8 in [0: U8, 10: U8]` to _Integer_
+yields `5:` _Integer_.
+
+* Converting the value `5: U8` of type `U8 in [0: U8, 10: U8]` to `F32`
+yields `5.0: F32`.
 
 ==== String Values
 
@@ -209,13 +232,13 @@ element stem:[i] of stem:[v_1] to type stem:[T'_2].
 . Let stem:[v_2] be the unique array value of type stem:[T_2]
 with value stem:[w_i] at each element stem:[i].
 
-Otherwise the conversion is not valid.
+Otherwise the conversion is invalid.
 
 ==== Structure Values
 
 If each of stem:[T_1] and stem:[T_2] is an anonymous struct type or
 struct type
-such that for each member stem:[m] `:` stem:[v_m] of stem:[T_1] there is a member
+such that for each member stem:[m] `:` stem:[T_m] of stem:[T_1] there is a member
 stem:[m] `:` stem:[T_m] in stem:[T_2], then use the value of stem:[T_2] with
 the following members:
 

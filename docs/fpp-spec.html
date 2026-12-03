@@ -14621,35 +14621,64 @@ then do the following:</p>
 <div class="olist arabic">
 <ol class="arabic">
 <li>
-<p>If \$T_1\$ is a range type and \$T_2\$ is a primitive numeric type,
-then let \$v_2\$ be the result of
-<a href="#Evaluation_Type-Conversion">converting</a> the primitive integer
-or floating-point value \$v_1\$ to \$T_2\$.</p>
+<p>If \$T_1\$ is a range type, then let \$T'_1\$ be the base type of
+\$T_1\$.
+Otherwise let \$T'_1 = T_1\$.</p>
 </li>
 <li>
-<p>Otherwise if \$T_1\$ is a primitive integer type or a range type
-and \$T_2\$ is a range type, then</p>
-<div class="olist loweralpha">
-<ol class="loweralpha" type="a">
-<li>
-<p>Let \$T'_2\$ be the base type of \$T_2\$.</p>
+<p>If \$T_2\$ is a range type, then let \$T'_2\$ be the base type of
+\$T_2\$.
+Otherwise let \$T'_2 = T_2\$.</p>
 </li>
 <li>
-<p>Let \$v_2\$ be the result of
-<a href="#Evaluation_Type-Conversion">converting</a> the primitive integer
-or floating-point value \$v_1\$ to \$T'_2\$.</p>
+<p>Let \$v'_2\$ be the result of
+<a href="#Evaluation_Type-Conversion">converting</a> \$v_1\$ from \$T'_1\$ to
+\$T'_2\$.</p>
 </li>
 <li>
-<p>Check that the numeric value of \$v_2\$ is in range for
-\$T_2\$.</p>
+<p>If \$T_2\$ is a range type, then check that the numeric value of
+\$v'_2\$ is in range for \$T_2\$.
+If it is not, then an error results.</p>
+</li>
+<li>
+<p>Let \$v_2 = v'_2\$.</p>
 </li>
 </ol>
 </div>
+<div class="paragraph">
+<p>Note that \$T'_1\$ and \$T'_2\$ are not range types, so the conversion
+in step 3 is never directly to or from a range type.
+If \$T_2\$ is an array type or struct type, then any range types
+that occur in the element type or member types of \$T_2\$ are handled when
+the element or member values are converted.
+For example:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Converting <code>5: Integer</code> to <code>U8 in [0: U8, 10: U8]</code> yields <code>5: U8</code>.</p>
 </li>
 <li>
-<p>Otherwise the conversion is invalid.</p>
+<p>Converting <code>11: Integer</code> to <code>U8 in [0: U8, 10: U8]</code> causes an error,
+because <code>11: U8</code> is not in range.</p>
 </li>
-</ol>
+<li>
+<p>Converting <code>300: Integer</code> to <code>U8 in [0: U8, 10: U8]</code> causes an error,
+because <code>300: Integer</code> cannot be converted to <code>U8</code>.</p>
+</li>
+<li>
+<p>Converting <code>2.5: F64</code> to <code>F32 in [0.0: F32, 10.0: F32]</code> yields
+<code>2.5: F32</code>.</p>
+</li>
+<li>
+<p>Converting the value <code>5: U8</code> of type <code>U8 in [0: U8, 10: U8]</code> to <em>Integer</em>
+yields <code>5:</code> <em>Integer</em>.</p>
+</li>
+<li>
+<p>Converting the value <code>5: U8</code> of type <code>U8 in [0: U8, 10: U8]</code> to <code>F32</code>
+yields <code>5.0: F32</code>.</p>
+</li>
+</ul>
 </div>
 </div>
 <div class="sect3">
@@ -14708,7 +14737,7 @@ with value \$w_i\$ at each element \$i\$.</p>
 </ol>
 </div>
 <div class="paragraph">
-<p>Otherwise the conversion is not valid.</p>
+<p>Otherwise the conversion is invalid.</p>
 </div>
 </div>
 <div class="sect3">
@@ -14716,7 +14745,7 @@ with value \$w_i\$ at each element \$i\$.</p>
 <div class="paragraph">
 <p>If each of \$T_1\$ and \$T_2\$ is an anonymous struct type or
 struct type
-such that for each member \$m\$ <code>:</code> \$v_m\$ of \$T_1\$ there is a member
+such that for each member \$m\$ <code>:</code> \$T_m\$ of \$T_1\$ there is a member
 \$m\$ <code>:</code> \$T_m\$ in \$T_2\$, then use the value of \$T_2\$ with
 the following members:</p>
 </div>
@@ -15097,7 +15126,7 @@ equivalent.</p>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-03 14:07:27 -0800
+Last updated 2026-12-03 14:15:41 -0800
 </div>
 </div>
 <script src="code-prettify/run_prettify.js"></script>
