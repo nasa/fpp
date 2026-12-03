@@ -3,8 +3,6 @@ package fpp.compiler.analysis
 import fpp.compiler.ast._
 import fpp.compiler.util._
 
-import scala.math.BigDecimal.RoundingMode
-
 /** An FPP value */
 sealed trait Value {
 
