@@ -273,7 +273,7 @@ object EvalConstantExprs extends UseAnalyzer {
   override def exprUnopNode(a: Analysis, node: AstNode[Ast.Expr], e: Ast.ExprUnop) = {
     for (a <- super.exprUnopNode(a, node, e))
       yield {
-        val v = a.neg(e.e.id)
+        val v = neg(a.valueMap(e.e.id))
         a.assignValue(node -> v)
       }
   }
@@ -421,6 +421,10 @@ object EvalConstantExprs extends UseAnalyzer {
       val v = op(v1, v2).getOrElse(throw InternalError(s"$opName failed"))
       Right(v)
   }
+
+  /** Negate a value */
+  private def neg(v: Value): Value =
+    (-v).getOrElse(throw InternalError("negation failed"))
 
 
 }

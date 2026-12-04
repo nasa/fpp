@@ -178,15 +178,6 @@ case class Analysis(
     Analysis.commonType(t1, t2, errorLoc)
   }
 
-  /** Negate a value */
-  def neg(id: AstNode.Id): Value = {
-    val v = valueMap(id)
-    -v match {
-        case Some(v) => v
-        case None => throw InternalError("negation failed")
-      }
-    }
-
   /** Gets a component from the component map */
   def getComponent(id: AstNode.Id): Result.Result[Component] =
     this.useDefMap(id) match {
