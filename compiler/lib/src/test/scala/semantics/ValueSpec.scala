@@ -242,6 +242,105 @@ class ValueSpec extends AnyWordSpec {
     }
   }
 
+  "convert numeric values" should {
+    def pow2(n: Int): BigInt = BigInt(1) << n
+    // The smallest integer that rounds to Inf at F32
+    val f32Overflow = pow2(128) - pow2(103)
+    val f32OverflowDouble = f32Overflow.doubleValue
+    val f32Max = java.lang.Float.MAX_VALUE.toDouble
+    val u8Enum = Types.enumeration("E", Type.U8, 5)
+    val triples: List[(Value, Type, Option[Value])] = List(
+      // Primitive integer to primitive integer: check bounds
+      (createU16(0x1234), Type.U8, None),
+      (createI16(-0x12), Type.I8, Some(createI8(-0x12))),
+      (createI8(-1), Type.U16, None),
+      (createI64(-1), Type.U64, None),
+      (createU8(200), Type.I8, None),
+      // Float to integer: truncate toward zero, then check bounds
+      (createF64(2.7), Type.I8, Some(createI8(2))),
+      (createF64(-2.7), Type.I8, Some(createI8(-2))),
+      (createF64(255.5), Type.U8, Some(createU8(255))),
+      (createF64(-0.5), Type.U8, Some(createU8(0))),
+      (createF64(256.5), Type.U8, None),
+      (createF64(-1.5), Type.U8, None),
+      (createF64(3e9), Type.U32, Some(createU32(3000000000L))),
+      (createF64(3e9), Type.I32, None),
+      (createF64(1e10), Type.I32, None),
+      (createF64(1e10), Type.I64, Some(createI64(10000000000L))),
+      (createF64(1e10), Type.Integer, Some(Integer(10000000000L))),
+      (createF64(-1e10), Type.Integer, Some(Integer(-10000000000L))),
+      (createF64(math.pow(2, 63)), Type.I64, None),
+      (createF64(math.pow(2, 63)), Type.U64, Some(createU64(pow2(63)))),
+      (createF64(math.pow(2, 64)), Type.U64, None),
+      (createF64(1e30), Type.Integer, Some(Integer(BigDecimal.exact(1e30).toBigInt))),
+      // Non-finite float to integer: error
+      (createF64(Double.NaN), Type.I32, None),
+      (createF64(Double.PositiveInfinity), Type.U64, None),
+      (createF64(Double.NegativeInfinity), Type.Integer, None),
+      // Float to float
+      (createF32(1.5), Type.F64, Some(createF64(1.5))),
+      (createF64(0.1), Type.F32, Some(createF32(0.1f.toDouble))),
+      (createF64(1e300), Type.F32, None),
+      (createF64(-1e300), Type.F32, None),
+      (createF64(f32OverflowDouble), Type.F32, None),
+      (createF64(Math.nextDown(f32OverflowDouble)), Type.F32, Some(createF32(f32Max))),
+      (
+        createF64(Double.PositiveInfinity),
+        Type.F32,
+        Some(createF32(Double.PositiveInfinity))
+      ),
+      // Integer to float: round once, error if the result is not finite
+      (createI8(-1), Type.F64, Some(createF64(-1))),
+      (Integer(16777217), Type.F32, Some(createF32(16777216))),
+      // Rounding via Double would give 2^60 here
+      (
+        Integer(pow2(60) + pow2(36) + 1),
+        Type.F32,
+        Some(createF32((pow2(60) + pow2(37)).doubleValue))
+      ),
+      (createU64(pow2(64) - 1), Type.F32, Some(createF32(math.pow(2, 64)))),
+      (createU64(pow2(64) - 1), Type.F64, Some(createF64(math.pow(2, 64)))),
+      (Integer(f32Overflow), Type.F32, None),
+      (Integer(f32Overflow - 1), Type.F32, Some(createF32(f32Max))),
+      (Integer(BigInt(10).pow(39)), Type.F32, None),
+      (Integer(BigInt(10).pow(39)), Type.F64, Some(createF64(1e39))),
+      (Integer(pow2(1024)), Type.F64, None),
+      (Integer(-pow2(1024)), Type.F64, None),
+      // Enum to numeric: proceed as if the value had the representation type
+      (EnumConstant(("A", 3), u8Enum), Type.U16, Some(createU16(3))),
+      (EnumConstant(("A", 3), u8Enum), Type.F32, Some(createF32(3))),
+      (EnumConstant(("A", 3), u8Enum), Type.Integer, Some(Integer(3))),
+      (EnumConstant(("B", 200), u8Enum), Type.I8, None),
+    )
+    triples.foreach {
+      triple => s"evaluate ${triple._1} and ${triple._2} to ${triple._3}" in
+      assert(triple._1.convertToType(triple._2) == triple._3)
+    }
+  }
+
+  "decimal string" should {
+    val pairs: List[(Value.Float, java.lang.String)] = List(
+      // Exactly representable at F32: same text as the Double
+      (createF32(1.5), "1.5"),
+      (createF32(0), "0.0"),
+      // Not representable: the F32 text must not show the widened Double digits
+      (createF32(0.1f.toDouble), "0.1"),
+      (createF32(16777216), "1.6777216E7"),
+      // F64 values print as the Double
+      (createF64(0.1), "0.1"),
+      (createF64(0.1f.toDouble), "0.10000000149011612"),
+    )
+    pairs.foreach {
+      pair => s"evaluate ${pair._1} to ${pair._2}" in
+      assert(pair._1.decimalString == pair._2)
+    }
+    "convert F64 0.1 to F32" in {
+      val v = createF64(0.1).convertToType(Type.F32)
+      assert(v == Some(createF32(0.1f.toDouble)))
+      assert(v.get.asInstanceOf[Value.Float].decimalString == "0.1")
+    }
+  }
+
   "negate" should {
     val pairs = List(
       (createI8(1), Some(Integer(-1))),

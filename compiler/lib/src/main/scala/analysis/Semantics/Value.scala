@@ -142,9 +142,10 @@ object Value {
 
     override def convertToDistinctType(t: Type) =
       t.getUnderlyingType match {
-        case _ : Type.PrimitiveInt => Integer(value).convertToDistinctType(t)
+        // Proceed as if the value had type Integer
+        case _ : Type.PrimitiveInt | _ : Type.Float =>
+          Integer(value).convertToDistinctType(t)
         case Type.Integer => Some(Integer(value))
-        case Type.Float(kind1) => Some(Float(value.doubleValue, kind1))
         case _ => promoteToAggregate(t)
       }
 
@@ -211,7 +212,15 @@ object Value {
           then Some(PrimitiveInt(value, kind1))
           else None
         case Type.Integer => Some(Integer(value))
-        case Type.Float(kind1) => Some(Float(value.doubleValue, kind1))
+        case Type.Float(kind1) =>
+          // Round the exact integer value once, to nearest even.
+          // Do not go through Double for F32: that rounds twice.
+          val floatValue = kind1 match {
+            case Type.Float.F32 => value.floatValue.toDouble
+            case Type.Float.F64 => value.doubleValue
+          }
+          // The conversion is an error if the result is not finite
+          Some(Float(floatValue, kind1)).filter(_.isFinite)
         case _ => promoteToAggregate(t)
       }
 
@@ -248,20 +257,29 @@ object Value {
 
     def isFinite = java.lang.Double.isFinite(value)
 
+    /** The shortest decimal string that identifies the value at its kind.
+     *  An F32 value is stored in a Double, so printing the Double would show
+     *  digits that are not significant at F32, e.g., 0.10000000149011612
+     *  instead of 0.1. */
+    def decimalString: java.lang.String = kind match {
+      case Type.Float.F32 => value.toFloat.toString
+      case Type.Float.F64 => value.toString
+    }
+
+    /** The integer part of the value (truncation toward zero).
+     *  Defined only if the value is finite. */
+    private def integerPart: Option[BigInt] =
+      if isFinite
+      then Some(BigDecimal.exact(value).toBigInt)
+      else None
+
     override def convertToDistinctType(t: Type) =
       t.getUnderlyingType match {
-        case t1 @ Type.PrimitiveInt(kind1) => 
-          if isFinite
-          then
-            val intValue = value.intValue
-            if t1.isValidValue(intValue)
-            then Some(PrimitiveInt(intValue, kind1))
-            else None
-          else None
+        // Truncate first, then check that the result fits in the target type
+        case t1 @ Type.PrimitiveInt(kind1) =>
+          integerPart.filter(t1.isValidValue).map(PrimitiveInt(_, kind1))
         case Type.Integer =>
-          if isFinite
-          then Some(Integer(value.intValue))
-          else None
+          integerPart.map(Integer(_))
         case Type.Float(Type.Float.F64) =>
           Some(Float(value, Type.Float.F64))
         case Type.Float(Type.Float.F32) =>
