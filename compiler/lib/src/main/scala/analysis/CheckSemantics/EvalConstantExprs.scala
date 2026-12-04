@@ -184,14 +184,23 @@ object EvalConstantExprs extends UseAnalyzer {
   override def exprBinopNode(a: Analysis, node: AstNode[Ast.Expr], e: Ast.ExprBinop) =
     for {
       a <- super.exprBinopNode(a, node, e)
+      id1 = e.e1.id
+      id2 = e.e2.id
+      t = a.typeMap(node.id)
+      v1 = a.valueMap(id1)
+      loc1 = Locations.get(id1)
+      v2 = a.valueMap(id2)
+      loc2 = Locations.get(id2)
+      _ <- Analysis.convertValueToType(loc1, (v1, t))
+      _ <- Analysis.convertValueToType(loc2, (v2, t))
       v <- e.op match {
-            case Ast.Binop.Add => Right(a.add(e.e1.id, e.e2.id))
-            case Ast.Binop.Div => a.div(e.e1.id, e.e2.id)
-            case Ast.Binop.Mul => Right(a.mul(e.e1.id, e.e2.id))
-            case Ast.Binop.Sub => Right(a.sub(e.e1.id, e.e2.id))
-            case Ast.Binop.LShift => a.lshift(e.e1.id, e.e2.id)
-            case Ast.Binop.RShift => a.rshift(e.e1.id, e.e2.id)
-          }
+        case Ast.Binop.Add => Right(add(v1, v2))
+        case Ast.Binop.Div => div(v1, v2, loc2)
+        case Ast.Binop.Mul => Right(mul(v1, v2))
+        case Ast.Binop.Sub => Right(sub(v1, v2))
+        case Ast.Binop.LShift => a.lshift(id1, id2)
+        case Ast.Binop.RShift => a.rshift(id1, id2)
+      }
     } yield a.assignValue(node -> v)
 
   override def exprLiteralBoolNode(a: Analysis, node: AstNode[Ast.Expr], e: Ast.ExprLiteralBool) = {
@@ -361,6 +370,27 @@ object EvalConstantExprs extends UseAnalyzer {
     def getFinalizedType(a: Analysis, t: Type) =
       t.getDefNodeId.map(a.typeMap(_)).getOrElse(t)
 
+  }
+
+  /** Add two values */
+  private def add(v1: Value, v2: Value): Value =
+    (v1 + v2).getOrElse(throw InternalError("addition failed"))
+
+  /** Subtract one value from another */
+  private def sub(v1: Value, v2: Value): Value =
+    (v1 - v2).getOrElse(throw InternalError("subtraction failed"))
+
+  /** Multiply two values */
+  private def mul(v1: Value, v2: Value): Value =
+    (v1 * v2).getOrElse(throw InternalError("multiplication failed"))
+
+  /** Divide one value by another */
+  def div(v1: Value, v2: Value, loc2: Location): Result.Result[Value] = {
+    if (v2.isZero)
+      Left(SemanticError.DivisionByZero(loc2))
+    else
+      val v = (v1 / v2).getOrElse(throw InternalError("division failed"))
+      Right(v)
   }
 
 }

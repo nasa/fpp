@@ -178,52 +178,6 @@ case class Analysis(
     Analysis.commonType(t1, t2, errorLoc)
   }
 
-  /** Add two noes */
-  def add(id1: AstNode.Id, id2: AstNode.Id): Value = {
-    val v1 = valueMap(id1)
-    val v2 = valueMap(id2)
-    v1 + v2 match {
-      case Some(v) => v
-      case None => throw InternalError("addition failed")
-    }
-  }
-
-  /** Subtract one node from another */
-  def sub(id1: AstNode.Id, id2: AstNode.Id): Value = {
-    val v1 = valueMap(id1)
-    val v2 = valueMap(id2)
-    v1 - v2 match {
-      case Some(v) => v
-      case None => throw InternalError("subtraction failed")
-    }
-  }
-
-  /** Multiply two nodes */
-  def mul(id1: AstNode.Id, id2: AstNode.Id): Value = {
-    val v1 = valueMap(id1)
-    val v2 = valueMap(id2)
-    v1 * v2 match {
-      case Some(v) => v
-      case None => throw InternalError("multiplication failed")
-    }
-  }
-
-  /** Divide one node by another */
-  def div(id1: AstNode.Id, id2: AstNode.Id): Result.Result[Value] = {
-    val v1 = valueMap(id1)
-    val v2 = valueMap(id2)
-    if (v2.isZero) {
-      val loc = Locations.get(id2)
-      Left(SemanticError.DivisionByZero(loc))
-    }
-    else {
-      v1 / v2 match {
-        case Some(v) => Right(v)
-        case None => throw InternalError("division failed")
-      }
-    }
-  }
-
   /** Left shift an integer value */
   def lshift(id1: AstNode.Id, id2: AstNode.Id): Result.Result[Value] =
     shift(id1, id2, _ << _, "left shift")
