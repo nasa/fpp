@@ -181,18 +181,16 @@ object Value {
   /** Integer values */
   case class Integer(value: BigInt) extends Value {
     
-    def fitsInU64Width: scala.Boolean = {
-      val u64Bound = BigInt(1) << 64
-      (value >= - (u64Bound / 2) && value < u64Bound)
-    }
-
     override private[analysis] def binop(op: Binop)(v: Value) = v match {
       case PrimitiveInt(value1, _) => Some(Integer(op.intOp(value, value1)))
       case Integer(value1) => Some(Integer(op.intOp(value, value1)))
-      case Float(value1, kind1) => {
-        val result = op.doubleOp(value.toDouble, value1)
-        Some(Float(result, Type.Float.F64))
-      }
+      case Float(value1, kind1) =>
+        val value0 = value.toDouble
+        if value0.isFinite
+        then
+          val result = op.doubleOp(value0, value1)
+          Some(Float(result, Type.Float.F64))
+        else None
       case enumConstant : EnumConstant =>
         binop(op)(enumConstant.convertToInteger)
       case _ => None
@@ -243,8 +241,12 @@ object Value {
         Some(Float(result, Type.Float.F64))
       }
       case Integer(value1) => {
-        val result = op.doubleOp(value, value1.toDouble)
-        Some(Float(result, Type.Float.F64))
+        val value2 = value1.toDouble
+        if (value2.isFinite)
+        then
+          val result = op.doubleOp(value, value2)
+          Some(Float(result, Type.Float.F64))
+        else None
       }
       case Float(value1, _) =>
         Some(Float(op.doubleOp(value, value1), Type.Float.F64))
