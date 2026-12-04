@@ -10,6 +10,10 @@ import Values._
 
 class ValueSpec extends AnyWordSpec {
 
+  // Integers that are too large to convert to F64
+  private val hugeInteger = Integer(BigInt(1) << 1024)
+  private val negHugeInteger = Integer(-(BigInt(1) << 1024))
+
   "getType" should {
     val pairs = List(
       (defaultI8, Type.I8),
@@ -46,6 +50,16 @@ class ValueSpec extends AnyWordSpec {
       (createF32(1), createF64(2), Some(createF64(3))),
       (enumeration, createI32(1), Some(Integer(1))),
       (enumeration, createI16(1), Some(Integer(1))),
+      // Integer operands are converted to F64, so there is no loss of precision
+      (Integer(16777217), createF64(1), Some(createF64(16777218))),
+      (createF64(1), Integer(16777217), Some(createF64(16777218))),
+      (createI64(16777217), createF64(1), Some(createF64(16777218))),
+      (createF64(1), createI64(16777217), Some(createF64(16777218))),
+      // An Integer that is too large for F64 has no result
+      (hugeInteger, createF64(1), None),
+      (createF64(1), hugeInteger, None),
+      (negHugeInteger, createF64(1), None),
+      (createF64(1), negHugeInteger, None),
       (createI32(1), String("abc"), None),
       (createI32(1), defaultAnonArray3U32, None),
       (createI32(1), array, None),
@@ -68,6 +82,16 @@ class ValueSpec extends AnyWordSpec {
       (createF32(1), createF64(2), Some(createF64(-1))),
       (enumeration, createI32(1), Some(Integer(-1))),
       (enumeration, createI16(1), Some(Integer(-1))),
+      // Integer operands are converted to F64, so there is no loss of precision
+      (Integer(16777217), createF64(1), Some(createF64(16777216))),
+      (createF64(1), Integer(16777217), Some(createF64(-16777216))),
+      (createI64(16777217), createF64(1), Some(createF64(16777216))),
+      (createF64(1), createI64(16777217), Some(createF64(-16777216))),
+      // An Integer that is too large for F64 has no result
+      (hugeInteger, createF64(1), None),
+      (createF64(1), hugeInteger, None),
+      (negHugeInteger, createF64(1), None),
+      (createF64(1), negHugeInteger, None),
       (createI32(1), String("abc"), None),
       (createI32(1), defaultAnonArray3U32, None),
       (createI32(1), array, None),
@@ -90,6 +114,16 @@ class ValueSpec extends AnyWordSpec {
       (createF32(1), createF64(2), Some(createF64(2))),
       (enumeration, createI32(1), Some(Integer(0))),
       (enumeration, createI16(1), Some(Integer(0))),
+      // Integer operands are converted to F64, so there is no loss of precision
+      (Integer(16777217), createF64(1), Some(createF64(16777217))),
+      (createF64(1), Integer(16777217), Some(createF64(16777217))),
+      (createI64(16777217), createF64(1), Some(createF64(16777217))),
+      (createF64(1), createI64(16777217), Some(createF64(16777217))),
+      // An Integer that is too large for F64 has no result
+      (hugeInteger, createF64(1), None),
+      (createF64(1), hugeInteger, None),
+      (negHugeInteger, createF64(1), None),
+      (createF64(1), negHugeInteger, None),
       (createI32(1), String("abc"), None),
       (createI32(1), defaultAnonArray3U32, None),
       (createI32(1), array, None),
@@ -112,6 +146,16 @@ class ValueSpec extends AnyWordSpec {
       (createF32(1), createF64(2), Some(createF64(0.5))),
       (enumeration, createI32(1), Some(Integer(0))),
       (enumeration, createI16(1), Some(Integer(0))),
+      // Integer operands are converted to F64, so there is no loss of precision
+      (Integer(16777217), createF64(1), Some(createF64(16777217))),
+      (createF64(1), Integer(16777217), Some(createF64(1.0 / 16777217.0))),
+      (createI64(16777217), createF64(1), Some(createF64(16777217))),
+      (createF64(1), createI64(16777217), Some(createF64(1.0 / 16777217.0))),
+      // An Integer that is too large for F64 has no result
+      (hugeInteger, createF64(1), None),
+      (createF64(1), hugeInteger, None),
+      (negHugeInteger, createF64(1), None),
+      (createF64(1), negHugeInteger, None),
       (createI32(1), String("abc"), None),
       (createI32(1), defaultAnonArray3U32, None),
       (createI32(1), array, None),
