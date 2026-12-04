@@ -571,8 +571,9 @@ evaluated using 64-bit floating-point arithmetic.
 * Otherwise the expression is evaluated using arbitrary-precision integer 
 arithmetic.
 
-* In a division operation, the second operand may not be zero or (for
-floating-point values) very close to zero.
+* In a division operation, the second operand may not be zero.
+For floating-point values, both `+0.0` and `-0.0` count as zero.
+A nonzero floating-point value is not zero, no matter how close it is to zero.
 
 ==== String Concatenation Expressions
 

@@ -234,6 +234,21 @@ class ValueSpec extends AnyWordSpec {
       (enumeration, true),
       (createF32(1), false),
       (createF32(0), true),
+      // Floating-point zero is exact: both signs of zero, and nothing else
+      (createF32(-0.0), true),
+      (createF64(0), true),
+      (createF64(-0.0), true),
+      // Nonzero values are never zero, however small
+      (createF64(1e-7), false),
+      (createF64(1e-8), false),
+      (createF64(-1e-8), false),
+      (createF64(1e-300), false),
+      (createF64(java.lang.Double.MIN_VALUE), false),
+      (createF32(java.lang.Float.MIN_VALUE.toDouble), false),
+      // Non-finite values are not zero
+      (createF64(Double.NaN), false),
+      (createF64(Double.PositiveInfinity), false),
+      (createF64(Double.NegativeInfinity), false),
       (array, false),
       (defaultAnonArray3U32, false),
       (struct, false),

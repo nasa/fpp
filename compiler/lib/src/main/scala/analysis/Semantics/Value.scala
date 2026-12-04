@@ -255,7 +255,8 @@ object Value {
       case _ => None
     }
 
-    override def isZero = (Math.abs(value) < Float.EPSILON)
+    // Exact comparison, as in IEEE 754: true for both +0.0 and -0.0
+    override def isZero = (value == 0.0)
 
     def isFinite = java.lang.Double.isFinite(value)
 
@@ -301,13 +302,6 @@ object Value {
     }
 
     override def unary_- = Some(Float(-value, Type.Float.F64))
-
-  }
-
-  object Float {
-
-    /** Epsilon for nearness to zero */
-    val EPSILON = 0.0000001
 
   }
 
