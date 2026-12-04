@@ -125,8 +125,8 @@ object Value {
       case PrimitiveInt(value1, _) => Some(Integer(op.intOp(value, value1)))
       case Integer(value1) => Some(Integer(op.intOp(value, value1)))
       case Float(value1, kind1) => {
-        val result = op.doubleOp(value.toFloat, value1)
-        Some(Float(result.toFloat, Type.Float.F64))
+        val result = op.doubleOp(value.toDouble, value1)
+        Some(Float(result, Type.Float.F64))
       }
       case enumConstant : EnumConstant =>
         binop(op)(enumConstant.convertToInteger)
@@ -190,8 +190,8 @@ object Value {
       case PrimitiveInt(value1, _) => Some(Integer(op.intOp(value, value1)))
       case Integer(value1) => Some(Integer(op.intOp(value, value1)))
       case Float(value1, kind1) => {
-        val result = op.doubleOp(value.toFloat, value1)
-        Some(Float(result.toFloat, Type.Float.F64))
+        val result = op.doubleOp(value.toDouble, value1)
+        Some(Float(result, Type.Float.F64))
       }
       case enumConstant : EnumConstant =>
         binop(op)(enumConstant.convertToInteger)
@@ -240,11 +240,11 @@ object Value {
     override private[analysis] def binop(op: Binop)(v: Value) = v match {
       case PrimitiveInt(value1, _) => {
         val result = op.doubleOp(value, value1.toDouble)
-        Some(Float(result.toFloat, Type.Float.F64))
+        Some(Float(result, Type.Float.F64))
       }
       case Integer(value1) => {
         val result = op.doubleOp(value, value1.toDouble)
-        Some(Float(result.toDouble, Type.Float.F64))
+        Some(Float(result, Type.Float.F64))
       }
       case Float(value1, _) =>
         Some(Float(op.doubleOp(value, value1), Type.Float.F64))
