@@ -198,8 +198,8 @@ object EvalConstantExprs extends UseAnalyzer {
         case Ast.Binop.Div => div(v1, v2, loc2)
         case Ast.Binop.Mul => Right(mul(v1, v2))
         case Ast.Binop.Sub => Right(sub(v1, v2))
-        case Ast.Binop.LShift => a.lshift(id1, id2)
-        case Ast.Binop.RShift => a.rshift(id1, id2)
+        case Ast.Binop.LShift => lshift(v1, v2, loc2)
+        case Ast.Binop.RShift => rshift(v1, v2, loc2)
       }
     } yield a.assignValue(node -> v)
 
@@ -392,5 +392,35 @@ object EvalConstantExprs extends UseAnalyzer {
       val v = (v1 / v2).getOrElse(throw InternalError("division failed"))
       Right(v)
   }
+
+  /** Left shift an integer value */
+  def lshift(v1: Value, v2: Value, loc2: Location): Result.Result[Value] =
+    shift(v1, v2, loc2, _ << _, "left shift")
+
+  /** Right shift an integer value */
+  def rshift(v1: Value, v2: Value, loc2: Location): Result.Result[Value] =
+    shift(v1, v2, loc2, _ >> _, "right shift")
+
+  /** Helper method to shift v1 by v2, checking that v2 is a valid shift amount */
+  private def shift(
+    v1: Value,
+    v2: Value,
+    loc2: Location,
+    op: (Value, Value) => Option[Value],
+    opName: String
+  ): Result.Result[Value] = {
+    val shiftAmount = v2 match {
+      case Value.PrimitiveInt(v, _) => v
+      case Value.Integer(v) => v
+      case Value.EnumConstant((_, v), _) => v
+      case _ => throw InternalError(s"$opName: shift amount is not an integer")
+    }
+    if (shiftAmount < 0 || shiftAmount > 255)
+      Left(SemanticError.InvalidShiftAmount(loc2))
+    else 
+      val v = op(v1, v2).getOrElse(throw InternalError(s"$opName failed"))
+      Right(v)
+  }
+
 
 }
