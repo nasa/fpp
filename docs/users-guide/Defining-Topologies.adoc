@@ -230,6 +230,18 @@ For example, you can write this:
 connections C { a.p -> b.p, c.p -> d.p }
 --------
 
+The connections in a direct graph specifier are
+<<Writing-Comments-and-Annotations_Annotations,annotatable elements>>.
+For example, you can write this:
+
+[source,fpp]
+--------
+connections C {
+  @ This is a pre-annotation
+  a.p -> b.p @< This is a post-annotation
+}
+--------
+
 The connections appearing in direct graph specifiers must obey the
 following rules:
 
