@@ -178,96 +178,6 @@ case class Analysis(
     Analysis.commonType(t1, t2, errorLoc)
   }
 
-  /** Add two noes */
-  def add(id1: AstNode.Id, id2: AstNode.Id): Value = {
-    val v1 = valueMap(id1)
-    val v2 = valueMap(id2)
-    v1 + v2 match {
-      case Some(v) => v
-      case None => throw InternalError("addition failed")
-    }
-  }
-
-  /** Subtract one node from another */
-  def sub(id1: AstNode.Id, id2: AstNode.Id): Value = {
-    val v1 = valueMap(id1)
-    val v2 = valueMap(id2)
-    v1 - v2 match {
-      case Some(v) => v
-      case None => throw InternalError("subtraction failed")
-    }
-  }
-
-  /** Multiply two nodes */
-  def mul(id1: AstNode.Id, id2: AstNode.Id): Value = {
-    val v1 = valueMap(id1)
-    val v2 = valueMap(id2)
-    v1 * v2 match {
-      case Some(v) => v
-      case None => throw InternalError("multiplication failed")
-    }
-  }
-
-  /** Divide one node by another */
-  def div(id1: AstNode.Id, id2: AstNode.Id): Result.Result[Value] = {
-    val v1 = valueMap(id1)
-    val v2 = valueMap(id2)
-    if (v2.isZero) {
-      val loc = Locations.get(id2)
-      Left(SemanticError.DivisionByZero(loc))
-    }
-    else {
-      v1 / v2 match {
-        case Some(v) => Right(v)
-        case None => throw InternalError("division failed")
-      }
-    }
-  }
-
-  /** Left shift an integer value */
-  def lshift(id1: AstNode.Id, id2: AstNode.Id): Result.Result[Value] =
-    shift(id1, id2, _ << _, "left shift")
-
-  /** Right shift an integer value */
-  def rshift(id1: AstNode.Id, id2: AstNode.Id): Result.Result[Value] =
-    shift(id1, id2, _ >> _, "right shift")
-
-  /** Helper method to shift v1 by v2, checking that v2 is a valid shift amount */
-  private def shift(
-    id1: AstNode.Id,
-    id2: AstNode.Id,
-    op: (Value, Value) => Option[Value],
-    opName: String
-  ): Result.Result[Value] = {
-    val v1 = valueMap(id1)
-    val v2 = valueMap(id2)
-
-    val shiftAmount = v2 match {
-      case Value.PrimitiveInt(v, _) => v
-      case Value.Integer(v) => v
-      case Value.EnumConstant((_, v), _) => v
-      case _ => throw InternalError(s"$opName: shift amount is not an integer")
-    }
-
-    if (shiftAmount < 0 || shiftAmount > 255) {
-      val loc = Locations.get(id2)
-      Left(SemanticError.InvalidShiftAmount(loc))
-    }
-    else op(v1, v2) match {
-      case Some(v) => Right(v)
-      case None => throw InternalError(s"$opName failed")
-    }
-  }
-
-  /** Negate a value */
-  def neg(id: AstNode.Id): Value = {
-    val v = valueMap(id)
-    -v match {
-        case Some(v) => v
-        case None => throw InternalError("negation failed")
-      }
-    }
-
   /** Gets a component from the component map */
   def getComponent(id: AstNode.Id): Result.Result[Component] =
     this.useDefMap(id) match {
@@ -449,7 +359,7 @@ case class Analysis(
 
   /** Gets a BigInt value from an AST node */
   def getBigIntValue(id: AstNode.Id): BigInt = {
-    val Value.Integer(v) = Analysis.convertValueToType(
+    val Value.Integer(v) = Analysis.convertValueToTypeUnchecked(
       valueMap(id),
       Type.Integer
     ).runtimeChecked
@@ -743,11 +653,19 @@ object Analysis {
     }
   }
 
-  /** Convert a value to a type */
-  def convertValueToType(v: Value, t: Type): Value =
+  /** Convert a value to a type with no checking */
+  def convertValueToTypeUnchecked(v: Value, t: Type): Value =
     v.convertToType(t) match {
       case Some(v) => v
       case None => throw InternalError(s"cannot convert value $v to type $t")
+    }
+
+  /** Convert a value to a type */
+  def convertValueToType(loc: Location, pair: (Value, Type)): Result.Result[Value] =
+    val (v -> t) = pair
+    v.convertToType(t) match {
+      case Some(v) => Right(v)
+      case None => Left(SemanticError.TypeMismatch(loc, s"cannot convert value $v to type $t"))
     }
 
   /** Gets the number of ref params in a formal param list */

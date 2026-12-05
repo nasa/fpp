@@ -46,7 +46,7 @@ object EvalConstantExprs extends UseAnalyzer {
     ): Result.Result[Unit] = ids match {
       case Nil => Right(())
       case id :: tail => {
-        val v = Analysis.convertValueToType(a.valueMap(id), Type.Integer)
+        val v = Analysis.convertValueToTypeUnchecked(a.valueMap(id), Type.Integer)
         values.get(v) match {
           case None => checkForDuplicateValue(a, tail, values + (v -> id))
           case Some(prevId) => {
@@ -65,23 +65,31 @@ object EvalConstantExprs extends UseAnalyzer {
 
   override def defEnumConstantAnnotatedNode(a: Analysis, aNode: Ast.Annotated[AstNode[Ast.DefEnumConstant]]) = {
     val (_, node, _) = aNode
+    val id = node.id
     if (!a.valueMap.contains(node.id)) {
       node.data.value match {
         case Some(e) => 
-          for (a <- super.defEnumConstantAnnotatedNode(a, aNode))
-            yield {
-              val intValue = Analysis.convertValueToType(a.valueMap(e.id), Type.Integer) match {
-                case Value.Integer(intValue) => intValue
-                case _ => throw InternalError("conversion to Integer type should yield Integer value")
-              }
-              val enumType = a.typeMap(node.id) match {
-                case enumType : Type.Enum => enumType
-                case _ => throw InternalError("type of enum constant definition should be enum type")
-              }
-              val value = (node.data.name, intValue)
-              val enumValue = Value.EnumConstant(value, enumType)
-              a.assignValue(node -> enumValue)
+          for {
+            a <- super.defEnumConstantAnnotatedNode(a, aNode)
+            enumType = a.typeMap(node.id) match {
+              case enumType : Type.Enum => enumType
+              case _ => throw InternalError("type of enum constant definition should be enum type")
             }
+            v <- {
+              val loc = Locations.get(e.id)
+              val v = a.valueMap(e.id)
+              Analysis.convertValueToType(loc, v -> enumType.repType)
+            }
+          }
+          yield {
+            val intValue = v match {
+              case Value.PrimitiveInt(intValue, _) => intValue
+              case _ => throw InternalError("conversion to representation type should yield primitive integer value")
+            }
+            val value = (node.data.name, intValue)
+            val enumValue = Value.EnumConstant(value, enumType)
+            a.assignValue(node -> enumValue)
+          }
         case None => throw InternalError("implied enum constants should already be evaluated")
       }
     }
@@ -100,31 +108,33 @@ object EvalConstantExprs extends UseAnalyzer {
       a <- FinalizeTypeDefs.typeNameNode(a, paramDef.typeName)
       ty <- Right(a.typeMap(paramDef.typeName.id))
       v <- Right(a.valueMap(value.id))
-      newVal <- {
-        v.convertToType(ty) match {
-          case Some(v) => Right(v)
-          case None => Left(SemanticError.TypeMismatch(loc, s"cannot convert value $v to type $ty"))
-        }
-      }
+      valTy <- Right(a.typeMap(value.id))
+      newVal <- Analysis.convertValueToType(loc, v -> ty)
     } yield a.assignType(value -> ty).assignValue(value -> newVal)
   }
 
   override def exprArrayNode(a: Analysis, node: AstNode[Ast.Expr], e: Ast.ExprArray) =
-    for (a <- super.exprArrayNode(a, node, e))
-      yield {
+    for {
+      a <- super.exprArrayNode(a, node, e)
+      elts <- {
         val eltType = a.typeMap(node.id) match {
           case Type.AnonArray(_, eltType) => eltType
           case Type.Array(_, Type.AnonArray(_, eltType), _, _) => eltType
           case _ => throw InternalError("element type of array expression should be AnonArray or Array")
         }
         def f(node: AstNode[Ast.Expr]) = {
-          val v = a.valueMap(node.id)
-          Analysis.convertValueToType(v, eltType)
+          val id = node.id
+          val loc = Locations.get(id)
+          val v = a.valueMap(id)
+          Analysis.convertValueToType(loc, v -> eltType)
         }
-        val elts = e.elts.map(f)
-        val v = Value.AnonArray(elts)
-        a.assignValue(node -> v)
+        Result.map(e.elts, f)
       }
+    }
+    yield {
+      val v = Value.AnonArray(elts)
+      a.assignValue(node -> v)
+    }
 
   override def exprArraySubscriptNode(a: Analysis, node: AstNode[Ast.Expr], e: Ast.ExprArraySubscript) = {
     for {
@@ -174,14 +184,23 @@ object EvalConstantExprs extends UseAnalyzer {
   override def exprBinopNode(a: Analysis, node: AstNode[Ast.Expr], e: Ast.ExprBinop) =
     for {
       a <- super.exprBinopNode(a, node, e)
+      id1 = e.e1.id
+      id2 = e.e2.id
+      t = a.typeMap(node.id)
+      v1 = a.valueMap(id1)
+      loc1 = Locations.get(id1)
+      v2 = a.valueMap(id2)
+      loc2 = Locations.get(id2)
+      _ <- Analysis.convertValueToType(loc1, (v1, t))
+      _ <- Analysis.convertValueToType(loc2, (v2, t))
       v <- e.op match {
-            case Ast.Binop.Add => Right(a.add(e.e1.id, e.e2.id))
-            case Ast.Binop.Div => a.div(e.e1.id, e.e2.id)
-            case Ast.Binop.Mul => Right(a.mul(e.e1.id, e.e2.id))
-            case Ast.Binop.Sub => Right(a.sub(e.e1.id, e.e2.id))
-            case Ast.Binop.LShift => a.lshift(e.e1.id, e.e2.id)
-            case Ast.Binop.RShift => a.rshift(e.e1.id, e.e2.id)
-          }
+        case Ast.Binop.Add => Right(add(v1, v2))
+        case Ast.Binop.Div => div(v1, v2, loc2)
+        case Ast.Binop.Mul => Right(mul(v1, v2))
+        case Ast.Binop.Sub => Right(sub(v1, v2))
+        case Ast.Binop.LShift => lshift(v1, v2, loc2)
+        case Ast.Binop.RShift => rshift(v1, v2, loc2)
+      }
     } yield a.assignValue(node -> v)
 
   override def exprLiteralBoolNode(a: Analysis, node: AstNode[Ast.Expr], e: Ast.ExprLiteralBool) = {
@@ -254,7 +273,7 @@ object EvalConstantExprs extends UseAnalyzer {
   override def exprUnopNode(a: Analysis, node: AstNode[Ast.Expr], e: Ast.ExprUnop) = {
     for (a <- super.exprUnopNode(a, node, e))
       yield {
-        val v = a.neg(e.e.id)
+        val v = neg(a.valueMap(e.e.id))
         a.assignValue(node -> v)
       }
   }
@@ -352,5 +371,60 @@ object EvalConstantExprs extends UseAnalyzer {
       t.getDefNodeId.map(a.typeMap(_)).getOrElse(t)
 
   }
+
+  /** Add two values */
+  private def add(v1: Value, v2: Value): Value =
+    (v1 + v2).getOrElse(throw InternalError("addition failed"))
+
+  /** Subtract one value from another */
+  private def sub(v1: Value, v2: Value): Value =
+    (v1 - v2).getOrElse(throw InternalError("subtraction failed"))
+
+  /** Multiply two values */
+  private def mul(v1: Value, v2: Value): Value =
+    (v1 * v2).getOrElse(throw InternalError("multiplication failed"))
+
+  /** Divide one value by another */
+  def div(v1: Value, v2: Value, loc2: Location): Result.Result[Value] = {
+    if (v2.isZero)
+      Left(SemanticError.DivisionByZero(loc2))
+    else
+      val v = (v1 / v2).getOrElse(throw InternalError("division failed"))
+      Right(v)
+  }
+
+  /** Left shift an integer value */
+  def lshift(v1: Value, v2: Value, loc2: Location): Result.Result[Value] =
+    shift(v1, v2, loc2, _ << _, "left shift")
+
+  /** Right shift an integer value */
+  def rshift(v1: Value, v2: Value, loc2: Location): Result.Result[Value] =
+    shift(v1, v2, loc2, _ >> _, "right shift")
+
+  /** Helper method to shift v1 by v2, checking that v2 is a valid shift amount */
+  private def shift(
+    v1: Value,
+    v2: Value,
+    loc2: Location,
+    op: (Value, Value) => Option[Value],
+    opName: String
+  ): Result.Result[Value] = {
+    val shiftAmount = v2 match {
+      case Value.PrimitiveInt(v, _) => v
+      case Value.Integer(v) => v
+      case Value.EnumConstant((_, v), _) => v
+      case _ => throw InternalError(s"$opName: shift amount is not an integer")
+    }
+    if (shiftAmount < 0 || shiftAmount > 255)
+      Left(SemanticError.InvalidShiftAmount(loc2))
+    else 
+      val v = op(v1, v2).getOrElse(throw InternalError(s"$opName failed"))
+      Right(v)
+  }
+
+  /** Negate a value */
+  private def neg(v: Value): Value =
+    (-v).getOrElse(throw InternalError("negation failed"))
+
 
 }

@@ -41,9 +41,9 @@ For each member _m_,
 * The optional expression `[` _e_ `]` specifies the
 *size* of _m_, i.e., the number of elements stored in _m_.
 If present, _e_ must have a
-<<Types_Internal-Types_Numeric-Types,numeric type>>, and it must
-evaluate to a value stem:[n > 0] after conversion to
-<<Types_Internal-Types_Integer,_Integer_>>.
+type that <<Type-Checking_Type-Conversion,is convertible to>> _Integer_,
+and it must evaluate to a value stem:[n > 0] after
+<<Evaluation_Type-Conversion,type conversion>>.
 If _e_ is not present, then _m_ represents a single value of type stem:[T_m].
 Otherwise _m_ represents an array of _n_ values of type stem:[T_m].
 
@@ -57,7 +57,9 @@ translator applies the format to each element.
 The expression following the keyword `default` is optional.
 If present, it specifies the <<Types_Default-Values,default value>>
 associated with the type.
-The expression must <<Evaluation_Evaluating-Expressions,evaluate to>> a value 
+The type of the expression must be
+<<Type-Checking_Type-Conversion,convertible to>> _T_, and
+the expression must <<Evaluation_Evaluating-Expressions,evaluate to>> a value 
 that is <<Evaluation_Type-Conversion,convertible to>> _T_.
 If the expression specifies a value for a member with size
 greater than one, then the value is applied to each element.
