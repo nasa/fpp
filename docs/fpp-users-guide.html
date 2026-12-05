@@ -1662,8 +1662,9 @@ evaluated using 64-bit floating-point arithmetic.</p>
 arithmetic.</p>
 </li>
 <li>
-<p>In a division operation, the second operand may not be zero or (for
-floating-point values) very close to zero.</p>
+<p>In a division operation, the second operand may not be zero.
+For floating-point values, both <code>+0.0</code> and <code>-0.0</code> count as zero.
+A nonzero floating-point value is not zero, no matter how close it is to zero.</p>
 </li>
 </ul>
 </div>
@@ -11291,6 +11292,19 @@ For example, you can write this:</p>
 </div>
 </div>
 <div class="paragraph">
+<p>The connections in a direct graph specifier are
+<a href="#Writing-Comments-and-Annotations_Annotations">annotatable elements</a>.
+For example, you can write this:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="fpp">connections C {
+  @ This is a pre-annotation
+  a.p -&gt; b.p @&lt; This is a post-annotation
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
 <p>The connections appearing in direct graph specifiers must obey the
 following rules:</p>
 </div>
@@ -18420,7 +18434,7 @@ serialized according to its
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-11-16 15:54:49 -0800
+Last updated 2026-12-04 16:57:42 -0800
 </div>
 </div>
 <script src="code-prettify/run_prettify.js"></script>

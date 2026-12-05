@@ -46,6 +46,8 @@ Annotations can occur at the following syntax elements:
 
 * A <<Specifiers,specifier>>.
 
+* A <<Specifiers_Connection-Graph-Specifiers,connection in a direct graph specifier>>.
+
 * A <<State-Machine-Behavior-Elements_State-Definitions_Syntax,state definition member>>.
 
 * A <<Template-Parameter-Lists,template parameter>>.

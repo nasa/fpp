@@ -10205,6 +10205,12 @@ evaluated as follows:</p>
 \$v_2\$ to a value \$v'_2\$ of type <em>T</em>.</p>
 </li>
 <li>
+<p>If <em>op</em> is <code>/</code> and \$v'_2\$ is zero, then an error results.
+If <em>T</em> is a <a href="#Types_Floating-Point-Types">floating-point type</a>, then
+\$v'_2\$ is zero if it is <code>+0.0</code> or <code>-0.0</code>.
+A nonzero value is not zero, no matter how close it is to zero.</p>
+</li>
+<li>
 <p>If <em>T</em> is an <a href="#Types_Internal-Types_Integer-Types">integer type</a>, then use
 integer arithmetic to compute the result of \$v'_1\$ <em>op</em> \$v'_2\$.</p>
 </li>
@@ -11192,6 +11198,9 @@ is to include annotations as comments in generated code.</p>
 </li>
 <li>
 <p>A <a href="#Specifiers">specifier</a>.</p>
+</li>
+<li>
+<p>A <a href="#Specifiers_Connection-Graph-Specifiers">connection in a direct graph specifier</a>.</p>
 </li>
 <li>
 <p>A <a href="#State-Machine-Behavior-Elements_State-Definitions_Syntax">state definition member</a>.</p>
@@ -15126,7 +15135,7 @@ equivalent.</p>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-03 14:15:41 -0800
+Last updated 2026-12-04 16:57:39 -0800
 </div>
 </div>
 <script src="code-prettify/run_prettify.js"></script>
