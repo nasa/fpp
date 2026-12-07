@@ -377,6 +377,41 @@ class ValueSpec extends AnyWordSpec {
     }
   }
 
+  "convert integer bounds" should {
+    // The minimum and maximum value of each primitive integer type.
+    // These are written out as decimal literals so that the test does not
+    // depend on the code that computes the bounds.
+    val bounds: List[(Type, BigInt => Value, BigInt, BigInt)] = List(
+      (Type.I8, createI8, BigInt("-128"), BigInt("127")),
+      (Type.I16, createI16, BigInt("-32768"), BigInt("32767")),
+      (Type.I32, createI32, BigInt("-2147483648"), BigInt("2147483647")),
+      (
+        Type.I64,
+        createI64,
+        BigInt("-9223372036854775808"),
+        BigInt("9223372036854775807")
+      ),
+      (Type.U8, createU8, BigInt("0"), BigInt("255")),
+      (Type.U16, createU16, BigInt("0"), BigInt("65535")),
+      (Type.U32, createU32, BigInt("0"), BigInt("4294967295")),
+      (Type.U64, createU64, BigInt("0"), BigInt("18446744073709551615")),
+    )
+    // At each end of the range, the end value converts and the value just
+    // outside the range is an error
+    val triples: List[(Value, Type, Option[Value])] = bounds.flatMap {
+      (t, create, min, max) => List(
+        (Integer(min), t, Some(create(min))),
+        (Integer(max), t, Some(create(max))),
+        (Integer(min - 1), t, None),
+        (Integer(max + 1), t, None),
+      )
+    }
+    triples.foreach {
+      triple => s"evaluate ${triple._1} and ${triple._2} to ${triple._3}" in
+      assert(triple._1.convertToType(triple._2) == triple._3)
+    }
+  }
+
   "decimal string" should {
     val pairs: List[(Value.Float, java.lang.String)] = List(
       // Exactly representable at F32: same text as the Double

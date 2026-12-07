@@ -3,6 +3,7 @@ abs_type_ok
 action_undef_type
 array_alias_format_not_numeric
 array_default_error
+array_default_out_of_range_error
 array_format_not_numeric
 array_ok
 array_undef_constant
@@ -18,6 +19,7 @@ signal_undef_type
 state_enum_ok
 struct_alias_format_not_numeric
 struct_default_error
+struct_default_out_of_range_error
 struct_format_not_numeric
 struct_ok
 struct_undef_constant

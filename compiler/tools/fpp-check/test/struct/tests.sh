@@ -1,6 +1,7 @@
 tests="
 default_error
 default_ok
+default_out_of_range_error
 default_shadowed_error
 default_shadowed_ok
 dictionary_not_displayable
