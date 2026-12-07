@@ -2,6 +2,7 @@ tests="
 alias_rep_type_ok
 bad_alias_rep_type
 bad_constant
+bad_constant_out_of_range
 bad_default
 bad_rep_type
 default_ok

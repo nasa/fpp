@@ -194,7 +194,8 @@ case class DictionaryJsonEncoder(
         value match {
             case Value.PrimitiveInt(v, _) => v.asJson
             case Value.Integer(v) => v.asJson
-            case Value.Float(v, _) => v.asJson
+            case Value.Float(v, Type.Float.F32) => v.toFloat.asJson
+            case Value.Float(v, Type.Float.F64) => v.asJson
             case Value.Boolean(v) => v.asJson
             case Value.String(v) => v.asJson
             case Value.Array(a, t) => arrayElementsAsJson(a.elements)

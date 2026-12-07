@@ -1,0 +1,5 @@
+fpp-check
+[ local path prefix ]/compiler/tools/fpp-check/test/array/default_float_overflow_error.fpp:1.27
+array A = [3] F32 default 1e40
+                          ^
+error: cannot convert value 1.0E40: F64 to type array A

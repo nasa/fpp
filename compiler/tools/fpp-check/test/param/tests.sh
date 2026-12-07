@@ -1,5 +1,6 @@
 tests="
 bad_default
+bad_default_out_of_range
 bad_id
 bad_save_opcode
 bad_set_opcode
