@@ -384,6 +384,28 @@ object Type {
     }
   }
 
+  /** A range type */
+  case class Range(
+    /** The base type */
+    baseType: Type,
+    /** The lower bound */
+    lowerBound: Option[Range.Bound],
+    /** The upper bound */
+    upperBound: Option[Range.Bound]
+  ) extends Type {
+
+    // TODO
+    override def getDefaultValue = None
+
+  }
+
+  object Range {
+
+    type Bound = (Ast.TypeNameRange.BoundKind, Value)
+
+
+  }
+
   /** Check for type identity */
   def areIdentical(t1: Type, t2: Type): Boolean = {
     val pair = (t1, t2)

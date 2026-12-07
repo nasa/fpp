@@ -1,7 +1,8 @@
 This algorithm traverses the source model and computes
 the types of constant symbols and
-expressions, except that size expressions in types
-and default value expressions in type definitions are still unevaluated.
+expressions, except that the folloing are still unevaluated:
+(1) size and bound expressions in types and (2)
+default value expressions in type definitions.
 As the algorithm computes types, it checks for typing errors.
 
 == Input
