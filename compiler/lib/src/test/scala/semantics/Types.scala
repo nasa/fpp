@@ -38,14 +38,17 @@ object Types {
     Enum(anode, repType)
   }
 
-  /** Create a range type. Each bound is a kind and an optional value;
-   *  a value of None represents a bound whose value is not known. */
+  /** The kind and value of a range bound. A value of None represents a bound
+   *  whose value is not known. */
+  type BoundSpec = (Range.BoundKind, Option[Value])
+
+  /** Create a range type. A bound of None represents the bound -- */
   def range(
     baseType: Type,
-    lower: Option[(Range.BoundKind, Option[Value])],
-    upper: Option[(Range.BoundKind, Option[Value])]
+    lower: Option[BoundSpec],
+    upper: Option[BoundSpec]
   ): Range = {
-    def bound(b: (Range.BoundKind, Option[Value])) =
+    def bound(b: BoundSpec) =
       Range.Bound(b._1, AstNode.create(Ast.ExprLiteralInt("0")), b._2)
     Range(baseType, lower.map(bound), upper.map(bound))
   }

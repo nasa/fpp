@@ -228,6 +228,8 @@ class TypeSpec extends AnyWordSpec {
     // A bound whose value is not known yet
     def unknown = Some(INCLUSIVE -> None)
     val none = None
+    // A base type, a lower bound, and an upper bound for constructing a range
+    type RangeCase = (Type, Option[BoundSpec], Option[BoundSpec])
 
     // U8 in [2, 10]
     val u8Incl = range(U8, incl(u8(2)), incl(u8(10)))
@@ -246,7 +248,7 @@ class TypeSpec extends AnyWordSpec {
     "reject bounds that cannot be converted to the base type" should {
       // A malformed range type must never be constructed, so this is an
       // internal error, not a recoverable one
-      val cases: List[(Type, Option[(Ast.TypeNameRange.BoundKind, Option[Value])], Option[(Ast.TypeNameRange.BoundKind, Option[Value])])] = List(
+      val cases: List[RangeCase] = List(
         // Out of range for the base type
         (U8, incl(Value.Integer(256)), none),
         (U8, none, incl(Value.Integer(256))),
@@ -271,7 +273,7 @@ class TypeSpec extends AnyWordSpec {
     }
 
     "accept bounds that can be converted to the base type" should {
-      val cases: List[(Type, Option[(Ast.TypeNameRange.BoundKind, Option[Value])], Option[(Ast.TypeNameRange.BoundKind, Option[Value])])] = List(
+      val cases: List[RangeCase] = List(
         // An Integer bound has not been converted yet
         (U8, incl(Value.Integer(0)), incl(Value.Integer(255))),
         (I8, incl(Value.Integer(-128)), excl(Value.Integer(127))),
