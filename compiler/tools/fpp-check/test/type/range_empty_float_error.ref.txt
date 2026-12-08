@@ -1,0 +1,5 @@
+fpp-check
+[ local path prefix ]/compiler/tools/fpp-check/test/type/range_empty_float_error.fpp:1.18
+type T = F64 in (1.0, 1.0)
+                 ^
+error: range type F64 in (1.0: F64, 1.0: F64) contains no values

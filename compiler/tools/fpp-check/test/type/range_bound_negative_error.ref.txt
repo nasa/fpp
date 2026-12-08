@@ -1,0 +1,5 @@
+fpp-check
+[ local path prefix ]/compiler/tools/fpp-check/test/type/range_bound_negative_error.fpp:1.17
+type T = U8 in [-1, 10]
+                ^
+error: cannot convert value -1 to type U8

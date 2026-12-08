@@ -1,0 +1,5 @@
+fpp-check
+[ local path prefix ]/compiler/tools/fpp-check/test/type/range_lower_at_max_error.fpp:1.17
+type T = U8 in (255, --]
+                ^
+error: range type U8 in (255: U8, --) contains no values

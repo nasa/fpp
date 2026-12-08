@@ -215,9 +215,36 @@ object FinalizeTypeDefs
       for (a <- defEnumAnnotatedNode(a, t.node))
         yield a.typeMap(t.node._2.id)
 
-    override def range(a: Analysis, t: Type.Range) =
-      // TODO
-      Right(t)
+    // Compute the values of the range bounds, according to s. 9.6.2 of the
+    // spec. Convert the value of each bound expression to the base type, and
+    // check that the resulting range type is valid.
+    override def range(a: Analysis, t: Type.Range) = {
+      def bound(baseType: Type)(b: Type.Range.Bound) = {
+        val id = b.node.id
+        val loc = Locations.get(id)
+        for (v <- Analysis.convertValueToType(loc, a.valueMap(id) -> baseType))
+          yield b.copy(valueOpt = Some(v))
+      }
+      // A range type is valid if its default value is a value of the type,
+      // i.e., if the range contains at least one value
+      def check(t: Type.Range) =
+        if t.getDefaultValue.exists(t.isValidValue) then Right(t)
+        else {
+          // A range with no bounds always has a value, so there is a bound
+          val boundNode = t.lowerBound.orElse(t.upperBound) match {
+            case Some(b) => b.node
+            case None => throw InternalError("range type with no bounds is not valid")
+          }
+          val loc = Locations.get(boundNode.id)
+          Left(SemanticError.InvalidType(loc, s"range type $t contains no values"))
+        }
+      for {
+        baseType <- ty(a, t.baseType)
+        lowerBound <- Result.mapOpt(t.lowerBound, bound(baseType))
+        upperBound <- Result.mapOpt(t.upperBound, bound(baseType))
+        t1 <- check(Type.Range(baseType, lowerBound, upperBound))
+      } yield t1
+    }
 
     override def string(a: Analysis, t: Type.String) =
       t.size match {

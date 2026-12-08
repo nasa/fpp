@@ -3,6 +3,9 @@ default_error
 default_float_overflow_error
 default_ok
 default_out_of_range_error
+default_range_element_error
+default_range_error
+default_range_ok
 default_shadowed_error
 default_shadowed_ok
 dictionary_not_displayable

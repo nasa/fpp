@@ -1,0 +1,5 @@
+fpp-check
+[ local path prefix ]/compiler/tools/fpp-check/test/struct/default_range_error.fpp:2.27
+struct S { x: T } default { x = 11 }
+                          ^
+error: cannot convert value { x = 11 } to type struct S
