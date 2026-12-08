@@ -1,0 +1,5 @@
+fpp-check
+[ local path prefix ]/compiler/tools/fpp-check/test/type/range_base_string_error.fpp:3.10
+type T = string in [0, 10]
+         ^
+error: string is not a primitive numeric type

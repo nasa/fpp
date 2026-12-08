@@ -4,6 +4,17 @@ alias_dictionary_ok
 alias_type_ok
 alias_type_size_expr_error
 alias_type_size_expr_ok
+range_base_array_error
+range_base_bool_error
+range_base_enum_error
+range_base_range_error
+range_base_string_error
+range_base_struct_error
+range_bound_array_error
+range_bound_bool_error
+range_bound_string_error
+range_bound_struct_error
+range_ok
 string_length_shadowed
 string_missing_default_size_constant
 string_missing_fw_size_store_type

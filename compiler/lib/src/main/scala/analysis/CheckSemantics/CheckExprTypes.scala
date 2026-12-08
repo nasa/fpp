@@ -481,6 +481,37 @@ object CheckExprTypes extends UseAnalyzer {
       _ <- convertNodeToNumericOpt(a, tn.size)
     } yield a
 
+  override def typeNameRangeNode(
+    a: Analysis,
+    node: AstNode[Ast.TypeName],
+    tn: Ast.TypeNameRange
+  ) = {
+    val baseTypeId = tn.typeName.id
+    val baseType = a.typeMap(baseTypeId)
+    // Each bound that is an expression must have a type that may be
+    // converted to the base type
+    def checkBound(a: Analysis, bound: AstNode[Ast.Expr]) = {
+      val id = bound.id
+      Analysis.convertTypes(Locations.get(id), a.typeMap(id) -> baseType)
+    }
+    for {
+      a <- super.typeNameRangeNode(a, node, tn)
+      // The underlying type of the base type must be a primitive numeric type.
+      // In particular, the base type may not be a range type.
+      _ <- baseType.getUnderlyingType match {
+        case _ : Type.PrimitiveInt | _ : Type.Float => Right(())
+        case _ => Left(SemanticError.InvalidType(
+          Locations.get(baseTypeId),
+          s"$baseType is not a primitive numeric type"
+        ))
+      }
+      _ <- Result.map(
+        List(tn.lowerBound, tn.upperBound).flatMap(_._2),
+        checkBound(a, _)
+      )
+    } yield a
+  }
+
   private def convertNodeToNumeric[T](a: Analysis, node: AstNode[T]) = {
     val id = node.id
     val t = a.typeMap(id)

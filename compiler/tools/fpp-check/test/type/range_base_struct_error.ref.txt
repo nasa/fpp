@@ -1,0 +1,5 @@
+fpp-check
+[ local path prefix ]/compiler/tools/fpp-check/test/type/range_base_struct_error.fpp:2.10
+type T = S in [0, 10]
+         ^
+error: struct S is not a primitive numeric type

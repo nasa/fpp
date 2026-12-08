@@ -1,0 +1,5 @@
+fpp-check
+[ local path prefix ]/compiler/tools/fpp-check/test/type/range_base_enum_error.fpp:2.10
+type T = E in [0, 10]
+         ^
+error: enum E is not a primitive numeric type
