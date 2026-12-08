@@ -394,7 +394,8 @@ object Type {
     upperBound: Option[Range.Bound]
   ) extends Type {
 
-    /** The default value, computed according to s. 19.19 of the spec.
+    /** The default value, computed according to the section Default Values
+     *  in the chapter Types of the spec.
      *  A bound whose value is not known is treated as no bound. */
     override def getDefaultValue: Option[Value] = {
       val lower = lowerBound.flatMap(boundValue)
@@ -446,8 +447,9 @@ object Type {
       val upperString = upperBound.map(_.upperString).getOrElse("--)")
       s"$baseTypeString in $lowerString, $upperString"
 
-    /** Is v a valid value of the range type, according to s. 19.12 of the
-     *  spec? A bound whose value is not known is treated as no bound. */
+    /** Is v a valid value of the range type, according to the section Range
+     *  Types in the chapter Types of the spec?
+     *  A bound whose value is not known is treated as no bound. */
     def isValidValue(v: Value): scala.Boolean = {
       /** Compare v to w. None means that the values are unordered. */
       def compareTo(w: Value): Option[scala.Int] = (v, w) match {

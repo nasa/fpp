@@ -215,9 +215,10 @@ object FinalizeTypeDefs
       for (a <- defEnumAnnotatedNode(a, t.node))
         yield a.typeMap(t.node._2.id)
 
-    // Compute the values of the range bounds, according to s. 9.6.2 of the
-    // spec. Convert the value of each bound expression to the base type, and
-    // check that the resulting range type is valid.
+    // Compute the values of the range bounds, according to the Semantics
+    // subsection of the section Range Type Names in the chapter Type Names of
+    // the spec. Convert the value of each bound expression to the base type,
+    // and check that the resulting range type is valid.
     override def range(a: Analysis, t: Type.Range) = {
       def bound(baseType: Type)(b: Type.Range.Bound) = {
         val id = b.node.id
