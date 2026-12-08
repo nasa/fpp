@@ -198,7 +198,7 @@ according to the following rules.
 . For each range bound _B_, if _B_ is an expression _e_, then _e_ must have
   a type that <<Type-Checking_Type-Conversion, may be converted to>> _T'_, and 
   it must must evaluate to a value that <<Evaluation_Type-Conversion,may be converted 
-  to a value of type _T''_>>.
+  to a value of type _T'_>>.
 
 . Let _T_ be the <<Types_Range-Types,range type>> _T'_ `in` _range_,
   where _range_ is constructed from the range in the type name by substituting
