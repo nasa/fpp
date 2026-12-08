@@ -38,6 +38,18 @@ object Types {
     Enum(anode, repType)
   }
 
+  /** Create a range type. Each bound is a kind and an optional value;
+   *  a value of None represents a bound whose value is not known. */
+  def range(
+    baseType: Type,
+    lower: Option[(Range.BoundKind, Option[Value])],
+    upper: Option[(Range.BoundKind, Option[Value])]
+  ): Range = {
+    def bound(b: (Range.BoundKind, Option[Value])) =
+      Range.Bound(b._1, AstNode.create(Ast.ExprLiteralInt("0")), b._2)
+    Range(baseType, lower.map(bound), upper.map(bound))
+  }
+
   def stringWithSize(size: java.lang.String, sizeNodeId: AstNode.Id) = {
     String(Some(AstNode.create(Ast.ExprLiteralInt(size), sizeNodeId)))
   }

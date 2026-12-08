@@ -394,24 +394,91 @@ object Type {
     upperBound: Option[Range.Bound]
   ) extends Type {
 
-    // TODO: Use the bounds to compute the default value according to s. 19.19
-    // of the spec. If a bound value is not finalized at the point where this
-    // function is called, we treat that as no bound.
-    override def getDefaultValue = baseType.getDefaultValue
+    /** The default value, computed according to s. 19.19 of the spec.
+     *  A bound whose value is not known is treated as no bound. */
+    override def getDefaultValue: Option[Value] = {
+      val lower = lowerBound.flatMap(boundValue)
+      val upper = upperBound.flatMap(boundValue)
+      baseType.getUnderlyingType match {
+        case t @ PrimitiveInt(kind) =>
+          def value(n: BigInt) = Value.PrimitiveInt(n, kind)
+          def number(v: Option[Value]) = v.collect { case Value.PrimitiveInt(n, _) => n }
+          def fromLower(n: BigInt) =
+            if isValidValue(value(n)) || n == t.maxValue then n else n + 1
+          def fromUpper(n: BigInt) =
+            if isValidValue(value(n)) || n == t.minValue then n else n - 1
+          number(lower).map(fromLower).
+            orElse(number(upper).map(fromUpper)).
+            map(value).
+            orElse(t.getDefaultValue)
+        case t @ Float(kind) =>
+          def value(d: Double) = Value.Float(d, kind)
+          def number(v: Option[Value]) = v.collect { case Value.Float(d, _) => d }
+          // The adjacent values of the base type
+          def nextUp(d: Double) = kind match {
+            case Float.F32 => Math.nextUp(d.toFloat).toDouble
+            case Float.F64 => Math.nextUp(d)
+          }
+          def nextDown(d: Double) = kind match {
+            case Float.F32 => Math.nextDown(d.toFloat).toDouble
+            case Float.F64 => Math.nextDown(d)
+          }
+          def fromLower(d: Double) =
+            if isValidValue(value(d)) || d.isNaN || d.isPosInfinity then d
+            else nextUp(d)
+          def fromUpper(d: Double) =
+            if isValidValue(value(d)) || d.isNaN || d.isNegInfinity then d
+            else nextDown(d)
+          number(lower).map(fromLower).
+            orElse(number(upper).map(fromUpper)).
+            map(value).
+            orElse(t.getDefaultValue)
+        // The base type of a range type is a primitive numeric type
+        case _ => baseType.getDefaultValue
+      }
+    }
     override def isConvertibleToNumeric = true
     override def isPromotableToArray = true
     override def isDisplayable = true
     override def toString =
       val baseTypeString = baseType.toString
       val lowerString = lowerBound.map(_.lowerString).getOrElse("(--")
-      val upperString = upperBound.map(_.lowerString).getOrElse("--)")
+      val upperString = upperBound.map(_.upperString).getOrElse("--)")
       s"$baseTypeString in $lowerString, $upperString"
 
-    /** Is v a valid value of the range? */
-    // TODO: Use the bounds to determine whether the value is valid, according
-    // to s. 19.12 of the spec. If a bound value is not finalized at the point
-    // where this function is called, we treat that as no bound.
-    def isValidValue(v: Value) = false
+    /** Is v a valid value of the range type, according to s. 19.12 of the
+     *  spec? A bound whose value is not known is treated as no bound. */
+    def isValidValue(v: Value): scala.Boolean = {
+      /** Compare v to w. None means that the values are unordered. */
+      def compareTo(w: Value): Option[scala.Int] = (v, w) match {
+        case (Value.PrimitiveInt(n1, _), Value.PrimitiveInt(n2, _)) =>
+          Some(n1.compare(n2))
+        // Use the IEEE comparison: -0.0 equals +0.0, and NaN is unordered
+        case (Value.Float(d1, _), Value.Float(d2, _)) =>
+          if d1 < d2 then Some(-1)
+          else if d1 > d2 then Some(1)
+          else if d1 == d2 then Some(0)
+          else None
+        case _ => None
+      }
+      /** Check v against a bound. sign is 1 for a lower bound and -1 for an
+       *  upper bound. */
+      def satisfies(sign: scala.Int)(bound: Range.Bound) =
+        boundValue(bound) match {
+          case Some(w) => compareTo(w).exists(c =>
+            c * sign > 0 ||
+            (c == 0 && bound.kind == Ast.TypeNameRange.BoundKind.INCLUSIVE)
+          )
+          case None => true
+        }
+      areIdentical(v.getType, baseType.getUnderlyingType) &&
+      lowerBound.forall(satisfies(1)) &&
+      upperBound.forall(satisfies(-1))
+    }
+
+    /** The value of a bound converted to the base type, if it is known */
+    private def boundValue(bound: Range.Bound): Option[Value] =
+      bound.valueOpt.flatMap(_.convertToType(baseType))
 
   }
 
@@ -504,11 +571,18 @@ object Type {
         case _ => false
       }
     }
+    // Replace each range type with its base type
+    def range = pair match {
+      case Range(baseType1, _, _) -> _ => mayBeConverted(baseType1 -> t2)
+      case _ -> Range(baseType2, _, _) => mayBeConverted(t1 -> baseType2)
+      case _ => false
+    }
     areIdentical(t1, t2) ||
     numeric ||
     string ||
     array ||
-    struct
+    struct ||
+    range
   }
   /** Compute the common type for a pair of types */
   def commonType(t1: Type, t2: Type): Option[Type] = {
@@ -646,6 +720,12 @@ object Type {
         case _ => None
       }
     }
+    // Replace each range type with its base type
+    def range() = pair match {
+      case (Range(baseType1, _, _), _) => commonType(baseType1, t2)
+      case (_, Range(baseType2, _, _)) => commonType(t1, baseType2)
+      case _ => None
+    }
     val rules: List[Rule] = List(
       identical,
       alias,
@@ -653,7 +733,8 @@ object Type {
       string,
       enumeration,
       array,
-      struct
+      struct,
+      range
     )
     selectFirstMatchIn(rules)
   }

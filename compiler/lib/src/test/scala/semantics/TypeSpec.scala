@@ -216,6 +216,174 @@ class TypeSpec extends AnyWordSpec {
     }
   }
 
+  "range types" should {
+    import Ast.TypeNameRange.BoundKind.{EXCLUSIVE, INCLUSIVE}
+    def u8(n: BigInt) = Value.PrimitiveInt(n, PrimitiveInt.U8)
+    def i8(n: BigInt) = Value.PrimitiveInt(n, PrimitiveInt.I8)
+    def f32(d: Double) = Value.Float(d, Float.F32)
+    def f64(d: Double) = Value.Float(d, Float.F64)
+    def incl(v: Value) = Some(INCLUSIVE -> Some(v))
+    def excl(v: Value) = Some(EXCLUSIVE -> Some(v))
+    // A bound whose value is not known yet
+    def unknown = Some(INCLUSIVE -> None)
+    val none = None
+
+    // U8 in [2, 10]
+    val u8Incl = range(U8, incl(u8(2)), incl(u8(10)))
+    // U8 in (2, 10)
+    val u8Excl = range(U8, excl(u8(2)), excl(u8(10)))
+    // F64 in [--, 10.5)
+    val f64Upper = range(F64, none, excl(f64(10.5)))
+
+    "print bounds" in {
+      assert(u8Incl.toString == "U8 in [2: U8, 10: U8]")
+      assert(u8Excl.toString == "U8 in (2: U8, 10: U8)")
+      assert(range(U8, none, none).toString == "U8 in (--, --)")
+      assert(range(U8, unknown, unknown).toString == "U8 in [?, ?]")
+    }
+
+    "check valid values" should {
+      val cases: List[(Range, Value, scala.Boolean)] = List(
+        // Inclusive and exclusive integer bounds
+        (u8Incl, u8(2), true),
+        (u8Incl, u8(10), true),
+        (u8Incl, u8(1), false),
+        (u8Incl, u8(11), false),
+        (u8Excl, u8(2), false),
+        (u8Excl, u8(3), true),
+        (u8Excl, u8(9), true),
+        (u8Excl, u8(10), false),
+        // No bounds, and bounds whose values are not known
+        (range(U8, none, none), u8(0), true),
+        (range(U8, none, none), u8(255), true),
+        (range(U8, unknown, unknown), u8(255), true),
+        // A value of another type is not a value of the range type
+        (u8Incl, i8(5), false),
+        (u8Incl, Value.Integer(5), false),
+        // Floating-point bounds
+        (f64Upper, f64(10.5), false),
+        (f64Upper, f64(Math.nextDown(10.5)), true),
+        (f64Upper, f64(Double.NegativeInfinity), true),
+        (f64Upper, f64(Double.NaN), false),
+        (range(F64, none, none), f64(Double.NaN), true),
+        (range(F64, incl(f64(0)), none), f64(-0.0), true),
+        (range(F64, excl(f64(0)), none), f64(-0.0), false),
+        // A NaN bound is never satisfied
+        (range(F64, incl(f64(Double.NaN)), none), f64(0), false),
+        (range(F64, none, incl(f64(Double.NaN))), f64(0), false),
+        // Infinite bounds
+        (range(F64, none, excl(f64(Double.PositiveInfinity))), f64(Double.MaxValue), true),
+        (range(F64, none, excl(f64(Double.PositiveInfinity))), f64(Double.PositiveInfinity), false),
+      )
+      cases.foreach {
+        (t, v, expected) => s"evaluate $v in $t to $expected" in
+        assert(t.isValidValue(v) == expected)
+      }
+    }
+
+    "compute default values" should {
+      val cases: List[(Range, Value)] = List(
+        // Integer: lower bound, then upper bound, then zero
+        (u8Incl, u8(2)),
+        (u8Excl, u8(3)),
+        (range(U8, none, incl(u8(10))), u8(10)),
+        (range(U8, none, excl(u8(10))), u8(9)),
+        (range(U8, none, none), u8(0)),
+        (range(U8, unknown, unknown), u8(0)),
+        (range(I8, none, excl(i8(-10))), i8(-11)),
+        // An exclusive bound at the end of the base type stays in the base type
+        (range(U8, excl(u8(255)), none), u8(255)),
+        (range(U8, none, excl(u8(0))), u8(0)),
+        (range(I8, none, excl(i8(-128))), i8(-128)),
+        // An empty integer range has a default value outside the range.
+        // The lower bound is not a value of the range, so add one.
+        (range(U8, incl(u8(2)), incl(u8(1))), u8(3)),
+        // Floating point: lower bound
+        (range(F64, incl(f64(1.5)), none), f64(1.5)),
+        (range(F64, excl(f64(1.5)), none), f64(Math.nextUp(1.5))),
+        (range(F32, excl(f32(1.5)), none), f32(Math.nextUp(1.5f).toDouble)),
+        (range(F32, excl(f32(0)), none), f32(java.lang.Float.MIN_VALUE.toDouble)),
+        (range(F64, excl(f64(Double.PositiveInfinity)), none), f64(Double.PositiveInfinity)),
+        (range(F64, excl(f64(Double.NegativeInfinity)), none), f64(-Double.MaxValue)),
+        // Floating point: upper bound
+        (f64Upper, f64(Math.nextDown(10.5))),
+        (range(F32, none, excl(f32(10.5))), f32(Math.nextDown(10.5f).toDouble)),
+        (range(F64, none, excl(f64(Double.NegativeInfinity))), f64(Double.NegativeInfinity)),
+        (range(F64, none, none), f64(0)),
+      )
+      cases.foreach {
+        (t, v) => s"compute default value $v for $t" in
+        assert(t.getDefaultValue == Some(v))
+      }
+      // NaN is not equal to itself, so check NaN results separately
+      "compute default value NaN for a NaN lower bound" in {
+        val t = range(F64, excl(f64(Double.NaN)), none)
+        assert(t.getDefaultValue.collect { case Value.Float(d, _) => d.isNaN } == Some(true))
+      }
+      "compute default value NaN for a NaN upper bound" in {
+        val t = range(F64, none, incl(f64(Double.NaN)))
+        assert(t.getDefaultValue.collect { case Value.Float(d, _) => d.isNaN } == Some(true))
+      }
+    }
+
+    "replace range types with base types for conversion" should {
+      val allowedPairs = List(
+        u8Incl -> U8,
+        U8 -> u8Incl,
+        u8Incl -> F32,
+        Integer -> u8Incl,
+        F64 -> f64Upper,
+        u8Incl -> u8Excl,
+        u8Incl -> AnonArray(Some(3), U8),
+        AnonArray(Some(3), u8Incl) -> AnonArray(Some(3), U32),
+        u8Incl -> AnonStruct(Map("x" -> U32)),
+        enumeration("E") -> u8Incl,
+      )
+      val disallowedPairs = List(
+        u8Incl -> String(None),
+        String(None) -> u8Incl,
+        Boolean -> u8Incl,
+        u8Incl -> enumeration("E"),
+      )
+      allowedPairs.foreach {
+        pair => s"allow ${pair._1} -> ${pair._2}" in
+        assert(mayBeConverted(pair))
+      }
+      disallowedPairs.foreach {
+        pair => s"not allow ${pair._1} -> ${pair._2}" in
+        assert(!mayBeConverted(pair))
+      }
+    }
+
+    "replace range types with base types for common types" should {
+      val allowedPairs = List(
+        // Range types are never identical, but their base types may be
+        (u8Incl, U8) -> U8,
+        (U8, u8Incl) -> U8,
+        (u8Incl, u8Excl) -> U8,
+        (u8Incl, I8) -> Integer,
+        (u8Incl, F32) -> F64,
+        (f64Upper, Integer) -> F64,
+        (u8Incl, AnonArray(Some(3), U8)) -> AnonArray(Some(3), U8),
+        (u8Incl, AnonArray(Some(3), I8)) -> AnonArray(Some(3), Integer),
+        (enumeration("E", I32), u8Incl) -> Integer,
+      )
+      val disallowedPairs = List(
+        (u8Incl, String(None)),
+        (String(None), u8Incl),
+        (u8Incl, Boolean),
+      )
+      allowedPairs.foreach {
+        pair => s"resolve ${pair._1} to ${pair._2}" in
+        assert(commonType(pair._1._1, pair._1._2) == Some(pair._2))
+      }
+      disallowedPairs.foreach {
+        pair => s"not resolve $pair" in
+        assert(commonType(pair._1, pair._2) == None)
+      }
+    }
+  }
+
   "displayable type" should {
     val displayable = List(
       I32,
