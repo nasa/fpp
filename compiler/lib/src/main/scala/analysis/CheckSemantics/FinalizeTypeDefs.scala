@@ -215,6 +215,10 @@ object FinalizeTypeDefs
       for (a <- defEnumAnnotatedNode(a, t.node))
         yield a.typeMap(t.node._2.id)
 
+    override def range(a: Analysis, t: Type.Range) =
+      // TODO
+      Right(t)
+
     override def string(a: Analysis, t: Type.String) =
       t.size match {
         case Some(e) => {

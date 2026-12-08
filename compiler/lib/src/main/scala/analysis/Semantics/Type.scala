@@ -394,21 +394,48 @@ object Type {
     upperBound: Option[Range.Bound]
   ) extends Type {
 
-    // TODO
+    // TODO: Use the bounds to compute the default value according to s. 19.19
+    // of the spec. If a bound value is not finalized at the point where this
+    // function is called, we treat that as no bound.
     override def getDefaultValue = baseType.getDefaultValue
+    override def isConvertibleToNumeric = true
+    override def isPromotableToArray = true
+    override def isDisplayable = true
+    override def toString =
+      val baseTypeString = baseType.toString
+      val lowerString = lowerBound.map(_.lowerString).getOrElse("(--")
+      val upperString = upperBound.map(_.lowerString).getOrElse("--)")
+      s"$baseTypeString in $lowerString, $upperString"
 
     /** Is v a valid value of the range? */
-    // TODO
+    // TODO: Use the bounds to determine whether the value is valid, according
+    // to s. 19.12 of the spec. If a bound value is not finalized at the point
+    // where this function is called, we treat that as no bound.
     def isValidValue(v: Value) = false
-
-    /** Is the range a valid type? */
-    def isValid = isPrimitive && isNumeric && isValidValue(getDefaultValue.get)
 
   }
 
   object Range {
 
-    type Bound = (Ast.TypeNameRange.BoundKind, Value)
+    type BoundKind = Ast.TypeNameRange.BoundKind
+
+    /** A range bound */
+    case class Bound(
+      /** The kind of the bound */
+      kind: BoundKind,
+      /** The expression defining the bound */
+      node: AstNode[Ast.Expr],
+      /** The value of the expression, if known */
+      valueOpt: Option[Value]
+    ) {
+      def valueOptString = valueOpt.map(_.toString).getOrElse("?")
+      def lowerString = kind match
+        case Ast.TypeNameRange.BoundKind.INCLUSIVE => s"[$valueOptString"
+        case Ast.TypeNameRange.BoundKind.EXCLUSIVE => s"($valueOptString"
+      def upperString = kind match
+        case Ast.TypeNameRange.BoundKind.INCLUSIVE => s"$valueOptString]"
+        case Ast.TypeNameRange.BoundKind.EXCLUSIVE => s"$valueOptString)"
+    }
 
   }
 
@@ -669,6 +696,9 @@ object Type {
         case Type.PrimitiveInt.I32 | Type.PrimitiveInt.U32 => Some(4)
         case Type.PrimitiveInt.I64 | Type.PrimitiveInt.U64 => Some(8)
       }
+
+    override def range(a: Analysis, t: Type.Range) =
+      ty(a, t.baseType)
 
     override def string(a: Analysis, t: Type.String) = {
       for {
