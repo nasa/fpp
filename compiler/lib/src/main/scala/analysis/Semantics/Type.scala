@@ -395,14 +395,20 @@ object Type {
   ) extends Type {
 
     // TODO
-    override def getDefaultValue = None
+    override def getDefaultValue = baseType.getDefaultValue
+
+    /** Is v a valid value of the range? */
+    // TODO
+    def isValidValue(v: Value) = false
+
+    /** Is the range a valid type? */
+    def isValid = isPrimitive && isNumeric && isValidValue(getDefaultValue.get)
 
   }
 
   object Range {
 
     type Bound = (Ast.TypeNameRange.BoundKind, Value)
-
 
   }
 
