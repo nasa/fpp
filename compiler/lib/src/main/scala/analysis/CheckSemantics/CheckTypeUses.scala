@@ -141,8 +141,14 @@ object CheckTypeUses extends UseAnalyzer {
   override def typeNameRangeNode(a: Analysis, node: AstNode[Ast.TypeName], tn: Ast.TypeNameRange) =
     for (a <- super.typeNameRangeNode(a, node, tn))
       yield
-        // TODO: For now, just assign the base type to the range
-        val t = a.typeMap(tn.typeName.id)
+        val baseType = a.typeMap(tn.typeName.id)
+        // The bound expressions are not yet typed or evaluated, so the values
+        // of the bounds are unknown. Check Expression Types checks the base
+        // type and the bound types, and Finalize Type Definitions fills in the
+        // bound values. The bound kind has no effect on the symbol --.
+        def bound(b: Ast.TypeNameRange.Bound) =
+          b._2.map(Type.Range.Bound(b._1, _, None))
+        val t = Type.Range(baseType, bound(tn.lowerBound), bound(tn.upperBound))
         a.assignType(node -> t)
 
   override def typeNameStringNode(a: Analysis, node: AstNode[Ast.TypeName], tn: Ast.TypeNameString) =

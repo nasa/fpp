@@ -22,6 +22,9 @@ format_not_numeric
 format_numeric
 format_ok
 format_precision_too_large
+format_range_float_not_int
+format_range_int_not_rational
+format_range_ok
 format_too_many_repls
 invalid_size
 large_size

@@ -15,6 +15,8 @@ format_missing_repl
 format_not_numeric
 format_numeric
 format_ok
+format_range_float_not_int
+format_range_numeric
 format_too_many_repls
 invalid_size
 no_default_ok
