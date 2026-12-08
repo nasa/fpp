@@ -2,6 +2,7 @@ package fpp.compiler.test
 
 import fpp.compiler.ast._
 import fpp.compiler.analysis._
+import fpp.compiler.util.InternalError
 import org.scalatest.wordspec.AnyWordSpec
 
 import Helpers._
@@ -240,6 +241,60 @@ class TypeSpec extends AnyWordSpec {
       assert(u8Excl.toString == "U8 in (2: U8, 10: U8)")
       assert(range(U8, none, none).toString == "U8 in (--, --)")
       assert(range(U8, unknown, unknown).toString == "U8 in [?, ?]")
+    }
+
+    "reject bounds that cannot be converted to the base type" should {
+      // A malformed range type must never be constructed, so this is an
+      // internal error, not a recoverable one
+      val cases: List[(Type, Option[(Ast.TypeNameRange.BoundKind, Option[Value])], Option[(Ast.TypeNameRange.BoundKind, Option[Value])])] = List(
+        // Out of range for the base type
+        (U8, incl(Value.Integer(256)), none),
+        (U8, none, incl(Value.Integer(256))),
+        (U8, incl(Value.Integer(-1)), none),
+        (U8, excl(u8(1)), incl(i8(-1))),
+        // Not finite for an integer base type
+        (U8, incl(f64(Double.NaN)), none),
+        (U8, none, incl(f64(Double.PositiveInfinity))),
+        // Too large for the base type
+        (F32, incl(f64(1e40)), none),
+        (F32, none, excl(f64(-1e40))),
+        (F64, incl(Value.Integer(BigInt(1) << 1024)), none),
+        // Not a number
+        (U8, incl(Value.Boolean(true)), none),
+        (U8, none, incl(Value.String("abc"))),
+      )
+      cases.foreach {
+        (baseType, lower, upper) => s"throw for $baseType with bounds $lower and $upper" in {
+          assertThrows[InternalError](range(baseType, lower, upper))
+        }
+      }
+    }
+
+    "accept bounds that can be converted to the base type" should {
+      val cases: List[(Type, Option[(Ast.TypeNameRange.BoundKind, Option[Value])], Option[(Ast.TypeNameRange.BoundKind, Option[Value])])] = List(
+        // An Integer bound has not been converted yet
+        (U8, incl(Value.Integer(0)), incl(Value.Integer(255))),
+        (I8, incl(Value.Integer(-128)), excl(Value.Integer(127))),
+        // A value of another numeric type converts
+        (U8, incl(u8(1)), incl(Value.PrimitiveInt(10, PrimitiveInt.U32))),
+        (F32, incl(Value.Integer(1)), incl(f64(10.5))),
+        (F64, incl(u8(1)), none),
+        // Rounding to the base type is not an error
+        (F32, incl(f64(0.1)), none),
+        // Truncation toward zero is not an error
+        (U8, incl(f64(0.5)), incl(f64(10.5))),
+        // Infinite and NaN bounds of a floating-point base type
+        (F32, none, incl(f64(Double.PositiveInfinity))),
+        (F64, incl(f64(Double.NaN)), none),
+        // Bounds whose values are not known are not checked
+        (U8, unknown, unknown),
+        (U8, none, none),
+      )
+      cases.foreach {
+        (baseType, lower, upper) => s"construct $baseType with bounds $lower and $upper" in {
+          assert(range(baseType, lower, upper).baseType == baseType)
+        }
+      }
     }
 
     "check valid values" should {

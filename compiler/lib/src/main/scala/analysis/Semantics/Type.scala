@@ -476,9 +476,24 @@ object Type {
       upperBound.forall(satisfies(-1))
     }
 
-    /** The value of a bound converted to the base type, if it is known */
+    /** The value of a bound converted to the base type, if it is known.
+     *  A known bound value that cannot be converted to the base type makes
+     *  the range type malformed. The type checker must report an error for
+     *  such a bound before it constructs the type, so it is an internal
+     *  error if we get here. */
     private def boundValue(bound: Range.Bound): Option[Value] =
-      bound.valueOpt.flatMap(_.convertToType(baseType))
+      bound.valueOpt.map(v =>
+        v.convertToType(baseType).getOrElse(
+          throw InternalError(
+            s"cannot convert range bound $v to base type $baseType"
+          )
+        )
+      )
+
+    // Check the bounds when the type is constructed, so that a malformed
+    // range type can never exist
+    lowerBound.foreach(boundValue)
+    upperBound.foreach(boundValue)
 
   }
 
