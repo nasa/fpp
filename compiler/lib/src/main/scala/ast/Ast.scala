@@ -105,12 +105,12 @@ object Ast {
     isDictionaryDef: Boolean
   )
 
-  /* Vector definition */
+  /** Vector definition */
   final case class DefVector(
     name: Ident,
-    size: AstNode[Expr],
-    sizePrefixType: Option[AstNode[TypeName]],
     eltType: AstNode[TypeName],
+    size: AstNode[Expr],
+    lengthRepType: Option[AstNode[TypeName]],
     default: Option[AstNode[Expr]],
     format: Option[AstNode[String]],
     isDictionaryDef: Boolean

@@ -104,29 +104,20 @@ object Parser extends Parsers {
 
   def defVector: Parser[Ast.DefVector] = {
     opt(dictionary) ~ (vector ~>! ident <~! equals) ~!
-      vectorSize ~! node(typeName) ~!
+      (lbracket ~>! rbracket ~>! node(typeName)) ~!
+      (size ~>! exprNode) ~! opt(colon ~>! node(typeName)) ~!
       opt(default ~>! exprNode) ~!
       opt(format ~>! node(literalString)) ^^ {
-      case dictionary ~ name ~ vectorSize ~ eltType ~ default ~ format =>
-        val (size, sizePrefixType) = vectorSize
+      case dictionary ~ name ~ eltType ~ size ~ lengthRepType ~ default ~ format =>
         Ast.DefVector(
           name,
-          size,
-          sizePrefixType,
           eltType,
+          size,
+          lengthRepType,
           default,
           format,
           dictionary.isDefined
         )
-    }
-  }
-
-  /** Parses a vector size specifier of the form `[` [ _type-name_ ] `size`
-   *  _expression_ `]`. Returns the maximum-size expression and the optional
-   *  size-prefix type. */
-  def vectorSize: Parser[(AstNode[Ast.Expr], Option[AstNode[Ast.TypeName]])] = {
-    lbracket ~>! (opt(node(typeName)) ~ (size ~>! exprNode)) <~! rbracket ^^ {
-      case sizePrefixType ~ size => (size, sizePrefixType)
     }
   }
 

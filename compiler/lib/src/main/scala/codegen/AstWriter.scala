@@ -68,9 +68,9 @@ object AstWriter extends AstVisitor with LineUtils {
     prefixWithDictionary("def vector", data.isDictionaryDef) ++
     List.concat(
       ident(data.name),
-      linesOpt(addPrefix("size prefix type", typeNameNode), data.sizePrefixType),
-      addPrefix("size", exprNode) (data.size),
       typeNameNode(data.eltType),
+      addPrefix("size", exprNode) (data.size),
+      linesOpt(addPrefix("length representation type", typeNameNode), data.lengthRepType),
       linesOpt(addPrefix("default", exprNode), data.default),
       linesOpt(addPrefix("format", applyToData(string)), data.format)
     ).map(indentIn)
