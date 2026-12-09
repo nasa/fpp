@@ -156,6 +156,29 @@ object ExpandTemplates extends AstUnitTransformer
     }
   }
 
+  override def defVectorAnnotatedNode(
+    a: Analysis,
+    aNode: Ast.Annotated[AstNode[Ast.DefVector]]
+  ) = {
+    val data = aNode._2.data
+    for {
+      (_, eltType) <- matchTypeName(a, data.eltType)
+      (_, size) <- matchExprNode(a, data.size)
+      lengthRepType <- typeNameNodeOpt(a, data.lengthRepType)
+      default <- exprNodeOpt(a, data.default)
+    } yield {
+      val dataCopy = data.copy(
+        eltType = eltType,
+        size = size,
+        lengthRepType = lengthRepType,
+        default = default,
+        format = cloneStringNodeOpt(a, data.format)
+      )
+      val node = cloneAnnotatedNode(a, aNode, dataCopy)
+      ((), node)
+    }
+  }
+
   override def defComponentAnnotatedNode(
     a: Analysis,
     aNode: Ast.Annotated[AstNode[Ast.DefComponent]]

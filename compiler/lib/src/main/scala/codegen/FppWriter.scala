@@ -167,17 +167,10 @@ class FppWriter(a: Analysis = Analysis()) extends AstVisitor with LineUtils {
   ) = {
     val (_, node, _) = aNode
     val data = node.data
-    val start =
-      lines(prefixWithDictionary(s"vector ${ident(data.name)} = [", data.isDictionaryDef))
-    val withSize =
-      data.sizePrefixType match {
-        case Some(tn) =>
-          start.join ("") (typeNameNode(tn)).join (" size ") (exprNode(data.size))
-        case None =>
-          start.join ("size ") (exprNode(data.size))
-      }
-    withSize.
-      join ("] ") (typeNameNode(data.eltType)).
+    lines(prefixWithDictionary(s"vector ${ident(data.name)} = [] ", data.isDictionaryDef)).
+      join ("") (typeNameNode(data.eltType)).
+      join (" size ") (exprNode(data.size)).
+      joinOpt (data.lengthRepType) (": ") (typeNameNode).
       joinOpt (data.default) (" default ") (exprNode).
       joinOpt (data.format) (" format ") (applyToData(string))
   }
