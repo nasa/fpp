@@ -77,4 +77,8 @@ vector C = [] F32 size 4 default [ 1, 2 ]
 # Defines a vector type D of at most 3 F32 elements with default value [ ]
 # and element format {.03f}
 vector D = [] F32 size 3 format "{.03f}"
+
+# Defines a vector type E of at most 3 U32 elements with default value
+# [ 1 ] after converting 1 to [ 1 ]
+vector E = [] U32 size 3 default 1
 ----
