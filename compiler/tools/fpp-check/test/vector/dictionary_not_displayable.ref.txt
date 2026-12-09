@@ -1,12 +1,12 @@
 fpp-check
 [ local path prefix ]/compiler/tools/fpp-check/test/vector/dictionary_not_displayable.fpp:4.1
-dictionary vector V = [size 3] T
+dictionary vector V = [] T size 3
 ^
 error: dictionary type is not displayable
 
-[ local path prefix ]/compiler/tools/fpp-check/test/vector/dictionary_not_displayable.fpp:4.32
-dictionary vector V = [size 3] T
-                               ^
+[ local path prefix ]/compiler/tools/fpp-check/test/vector/dictionary_not_displayable.fpp:4.26
+dictionary vector V = [] T size 3
+                         ^
 because this type is not displayable
 
 [ local path prefix ]/compiler/tools/fpp-check/test/vector/dictionary_not_displayable.fpp:2.1

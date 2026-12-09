@@ -1,4 +1,4 @@
 type FwSizeStoreType = U16
 
-vector V = [size 3] U8
+vector V = [] U8 size 3
 struct S { v: V }

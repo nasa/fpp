@@ -1,0 +1,5 @@
+fpp-check
+[ local path prefix ]/compiler/tools/fpp-check/test/vector/scalar_default_mismatch.fpp:4.33
+vector V = [] U8 size 3 default "abc"
+                                ^
+error: cannot convert string to vector V

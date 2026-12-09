@@ -36,7 +36,7 @@ class TypeSpec extends AnyWordSpec {
       (enumeration("E0", I32, 0), enumeration("E1", U32, 1)),
       (array("A0", AnonArray(None, I32), 0), array("A1", AnonArray(None, U32), 1)),
       (struct("S0", AnonStruct(Map()), 0), struct("S1", AnonStruct(Map()), 1)),
-      (vector("V0", AnonVector(None, I32), None, 0), vector("V1", AnonVector(None, U32), None, 1)),
+      (vector("V0", I32, None, None, 0), vector("V1", U32, None, None, 1)),
       (array("A", AnonArray(None, I32), 0), struct("S0", AnonStruct(Map()), 1)),
       (defaultAbsType, defaultEnum),
       (defaultArray, defaultStruct),
@@ -47,7 +47,6 @@ class TypeSpec extends AnyWordSpec {
       (F32,F64),
       (I8,U32),
       duplicate(AnonArray(None, I32)),
-      duplicate(AnonVector(None, I32)),
       duplicate(AnonStruct(Map())),
       (aliasType("TAliasU32", U32, 0), U32),
       (aliasType("AliasE", enumeration("E", I32, 0), 1), enumeration("E", I32, 0))
@@ -78,19 +77,22 @@ class TypeSpec extends AnyWordSpec {
       String(None) -> AnonArray(None, String(None)),
       enumeration("E") -> AnonArray(None, I32),
       AnonArray(Some(3), I32) -> AnonArray(Some(3), AnonArray(Some(3), I32)),
-      AnonArray(Some(3), I32) -> AnonVector(Some(3), I32),
-      AnonArray(Some(2), I32) -> AnonVector(Some(3), I32),
-      AnonArray(Some(3), I32) -> AnonVector(None, I32),
-      AnonArray(None, I32) -> AnonVector(Some(3), I32),
-      AnonArray(Some(3), enumeration("E")) -> AnonVector(Some(3), I32),
-      AnonArray(Some(3), I32) -> AnonVector(Some(3), U32),
-      duplicate(AnonVector(Some(3), I32)),
-      AnonVector(Some(2), I32) -> AnonVector(Some(3), I32),
-      AnonVector(None, enumeration("E")) -> AnonVector(None, I32),
-      AnonArray(Some(3), AnonArray(Some(2), I32)) -> AnonVector(Some(3), AnonVector(Some(2), I32)),
-      vector("V", AnonVector(Some(3), I32), None, 0) -> AnonVector(Some(3), U32),
-      array("A", AnonArray(Some(2), I32), 0) -> vector("V", AnonVector(Some(3), U32), None, 1),
-      vector("V0", AnonVector(Some(3), I32), None, 0) -> vector("V1", AnonVector(Some(3), U32), None, 1),
+      AnonArray(Some(3), I32) -> vector("VI32Max3", I32, Some(3)),
+      AnonArray(Some(2), I32) -> vector("VI32Max3", I32, Some(3)),
+      AnonArray(Some(3), I32) -> vector("VI32", I32),
+      AnonArray(None, I32) -> vector("VI32Max3", I32, Some(3)),
+      AnonArray(Some(3), enumeration("E")) -> vector("VI32Max3", I32, Some(3), None, 1),
+      AnonArray(Some(3), I32) -> vector("VU32Max3", U32, Some(3)),
+      AnonArray(Some(3), AnonArray(Some(2), I32)) -> vector("VV", vector("VI32Max2", I32, Some(2), None, 1), Some(3)),
+      array("A", AnonArray(Some(2), I32), 0) -> vector("VU32Max3", U32, Some(3), None, 1),
+      I32 -> vector("VI32", I32),
+      Boolean -> vector("VBool", Boolean),
+      enumeration("E") -> vector("VI32", I32, None, None, 1),
+      String(None) -> vector("VString", String(None)),
+      duplicate(vector("VI32Max3", I32, Some(3))),
+      vector("VI32Max2", I32, Some(2), None, 0) -> vector("VI32Max3", I32, Some(3), None, 1),
+      vector("VI32Max4", I32, Some(4), None, 0) -> vector("VU32Max3", U32, Some(3), None, 1),
+      vector("VE", enumeration("E", I32, 2), None, None, 0) -> vector("VI32", I32, None, None, 1),
       duplicate(AnonStruct(Map("x" -> I32))),
       AnonStruct(Map("x" -> I32)) -> AnonStruct(Map("x" -> AnonArray(None, I32))),
       AnonStruct(Map("x" -> I32)) -> AnonStruct(Map("x" -> I32, "y" -> I32)),
@@ -114,16 +116,18 @@ class TypeSpec extends AnyWordSpec {
       array("A", AnonArray(None, I32)) -> AnonArray(None, String(None)),
       array("A0", AnonArray(None, I32), 0) -> array("A1", AnonArray(None, String(None)), 1),
       String(None) -> AnonArray(None, I32),
-      I32 -> AnonVector(None, I32),
-      Boolean -> AnonVector(None, Boolean),
-      enumeration("E") -> AnonVector(None, I32),
-      String(None) -> AnonVector(None, String(None)),
-      AnonArray(Some(4), I32) -> AnonVector(Some(3), I32),
-      AnonVector(Some(4), I32) -> AnonVector(Some(3), I32),
-      AnonArray(Some(3), I32) -> AnonVector(Some(3), String(None)),
-      AnonVector(None, I32) -> AnonArray(None, I32),
-      vector("V", AnonVector(Some(3), I32), None, 0) -> array("A", AnonArray(Some(3), I32), 1),
-      AnonVector(None, I32) -> AnonStruct(Map()),
+      I32 -> vector("VString", String(None)),
+      I32 -> vector("VE", enumeration("E", I32, 2)),
+      Boolean -> vector("VI32", I32),
+      String(None) -> vector("VI32", I32),
+      AnonArray(Some(4), I32) -> vector("VI32Max3", I32, Some(3)),
+      AnonArray(Some(3), I32) -> vector("VStringMax3", String(None), Some(3)),
+      vector("VI32Max3", I32, Some(3), None, 0) -> vector("VStringMax3", String(None), Some(3), None, 1),
+      vector("VI32", I32) -> AnonArray(None, I32),
+      vector("VI32Max3", I32, Some(3), None, 0) -> array("A", AnonArray(Some(3), I32), 1),
+      vector("VI32", I32) -> AnonStruct(Map()),
+      AnonStruct(Map("x" -> I32)) -> vector("VI32", I32),
+      struct("S", AnonStruct(Map()), 0) -> vector("VI32", I32, None, None, 1),
       AnonStruct(Map("x" -> I32)) -> AnonStruct(Map("x" -> String(None))),
       AnonStruct(Map("x" -> I32)) -> AnonStruct(Map("y" -> I32)),
       struct("S", AnonStruct(Map("x" -> I32))) -> AnonStruct(Map("x" -> String(None))),
@@ -237,9 +241,10 @@ class TypeSpec extends AnyWordSpec {
       (defaultVector, defaultArray),
       (defaultArray, defaultVector),
       (defaultVector, defaultStruct),
-      (vector("V0", AnonVector(None, I32), None, 0), vector("V1", AnonVector(None, I32), None, 1)),
-      (AnonVector(Some(3), I32), AnonVector(Some(3), I32)),
-      (defaultVector, AnonVector(None, I32)),
+      (vector("V0", I32, None, None, 0), vector("V1", I32, None, None, 1)),
+      (defaultVector, I32),
+      (I32, defaultVector),
+      (defaultVector, AnonArray(None, I32)),
     )
     allowedPairs.foreach { 
       pair => s"resolve ${pair._1} to ${pair._2}" in 
@@ -262,17 +267,16 @@ class TypeSpec extends AnyWordSpec {
       defaultStruct,
       defaultVector,
       array("A1", AnonArray(None, array("A2", AnonArray(None, I32)))),
-      vector("V1", AnonVector(None, vector("V2", AnonVector(None, I32)))),
+      vector("V1", vector("V2", I32)),
       struct("S1", AnonStruct(Map("x" -> I32)))
     )
     val notDisplayable = List(
       Integer,
       AnonArray(None, I32),
-      AnonVector(None, I32),
       AnonStruct(Map()),
       defaultAbsType,
       array("A3", AnonArray(None, defaultAbsType)),
-      vector("V3", AnonVector(None, defaultAbsType)),
+      vector("V3", defaultAbsType),
       array("A4", AnonArray(None, array("A5", AnonArray(None, defaultAbsType)))),
       struct("S2", AnonStruct(Map("x" -> defaultAbsType))),
       struct(
@@ -360,16 +364,16 @@ class TypeSpec extends AnyWordSpec {
       }
 
       "compute the size of vectors" in {
-        // Explicit U16 size-prefix type: 2 bytes prefix + 3 * 2 bytes = 8
+        // Explicit U16 length representation type: 2 bytes length + 3 * 2 bytes = 8
         // (matches the sizeof(V) example in the specification)
-        val vectorExplicitPrefix = vector("VecW", AnonVector(Some(3), U16), Some(U16), 20)
-        assert(SerializedSize.ty(a, vectorExplicitPrefix) == Some(8))
-        // Omitted size-prefix type: uses FwSizeStoreType (U16 = 2 bytes)
-        // 2 bytes prefix + 3 * 1 byte = 5
-        val vectorDefaultPrefix = vector("VecV", AnonVector(Some(3), U8), None, 21)
-        assert(SerializedSize.ty(a, vectorDefaultPrefix) == Some(5))
+        val vectorExplicitLength = vector("VecW", U16, Some(3), Some(U16), 20)
+        assert(SerializedSize.ty(a, vectorExplicitLength) == Some(8))
+        // Omitted length representation type: uses FwSizeStoreType (U16 = 2 bytes)
+        // 2 bytes length + 3 * 1 byte = 5
+        val vectorDefaultLength = vector("VecV", U8, Some(3), None, 21)
+        assert(SerializedSize.ty(a, vectorDefaultLength) == Some(5))
         // A vector of an element type with no serialized size has no size
-        val vectorNoSize = vector("VecNo", AnonVector(Some(3), defaultAbsType), None, 22)
+        val vectorNoSize = vector("VecNo", defaultAbsType, Some(3), None, 22)
         assert(SerializedSize.ty(a, vectorNoSize) == None)
       }
 

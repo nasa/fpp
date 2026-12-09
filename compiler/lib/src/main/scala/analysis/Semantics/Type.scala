@@ -264,11 +264,13 @@ object Type {
   case class Vector(
     /** The AST node giving the definition */
     node: Ast.Annotated[AstNode[Ast.DefVector]],
-    /** The structurally equivalent anonymous vector */
-    anonVector: AnonVector,
-    /** The resolved size-prefix type, if specified.
-     *  If None, the size-prefix type is the framework type FwSizeStoreType. */
-    sizePrefixType: Option[Type] = None,
+    /** The element type */
+    eltType: Type,
+    /** The maximum size */
+    maxSize: Option[Array.Size] = None,
+    /** The length representation type, if specified.
+     *  If None, the length representation type is the framework type FwSizeStoreType. */
+    lengthRepType: Option[Type] = None,
     /** The specified default value, if any */
     default: Option[Value.Vector] = None,
     /** The specified format, if any */
@@ -276,11 +278,10 @@ object Type {
   ) extends Type {
     override def getDefaultValue: Option[Value.Vector] = default
     /** Set the maximum size */
-    def setMaxSize(size: Array.Size): Vector =
-      this.copy(anonVector = anonVector.setMaxSize(size))
+    def setMaxSize(size: Array.Size): Vector = this.copy(maxSize = Some(size))
     override def getDefSymbol = Some(Symbol.Vector(node))
-    override def hasNumericMembers = anonVector.hasNumericMembers
-    override def isDisplayable = anonVector.eltType.isDisplayable
+    override def hasNumericMembers = eltType.hasNumericMembers
+    override def isDisplayable = eltType.isDisplayable
     override def toString = "vector " ++ node._2.data.name
   }
 
@@ -389,23 +390,6 @@ object Type {
     }
   }
 
-  /** An anonymous vector type */
-  case class AnonVector(
-    /** The maximum size */
-    maxSize: Option[Array.Size],
-    /** The element type */
-    eltType: Type
-  ) extends Type {
-    /** Set the maximum size */
-    def setMaxSize(size: Array.Size): AnonVector = this.copy(maxSize = Some(size))
-    override def getDefaultValue: Option[Value] = None
-    override def hasNumericMembers = eltType.hasNumericMembers
-    override def toString = maxSize match {
-      case Some(n) => "[size " ++ n.toString ++ "] " ++ eltType.toString
-      case None => "vector of " ++ eltType.toString
-    }
-  }
-
   /** An anonymous struct type */
   case class AnonStruct(
     /** The members */
@@ -485,12 +469,12 @@ object Type {
       case _ => false
     }
     def vector = pair match {
-      case Vector(_, anonVector1, _, _, _) -> _ => anonVector1.isConvertibleTo(t2)
-      case _ -> Vector(_, anonVector2, _, _, _) => t1.isConvertibleTo(anonVector2)
-      case AnonVector(size1, eltType1) -> AnonVector(size2, eltType2) =>
-        Vector.maxSizeAllows(size1, size2) && eltType1.isConvertibleTo(eltType2)
-      case AnonArray(size1, eltType1) -> AnonVector(size2, eltType2) =>
-        Vector.maxSizeAllows(size1, size2) && eltType1.isConvertibleTo(eltType2)
+      case AnonArray(size1, eltType1) -> Vector(_, eltType2, maxSize2, _, _, _) =>
+        Vector.maxSizeAllows(size1, maxSize2) && eltType1.isConvertibleTo(eltType2)
+      case Vector(_, eltType1, _, _, _, _) -> Vector(_, eltType2, _, _, _, _) =>
+        eltType1.isConvertibleTo(eltType2)
+      case _ -> Vector(_, eltType2, _, _, _, _) =>
+        t1.isPromotableToArray && t1.isConvertibleTo(eltType2)
       case _ => false
     }
     def struct = {
@@ -690,18 +674,18 @@ object Type {
     override def boolean(a: Analysis) = Some(1)
 
     override def vector(a: Analysis, t: Type.Vector) = {
-      val n = BigInt(t.anonVector.maxSize.get)
+      val n = BigInt(t.maxSize.get)
       for {
-        eltSize <- ty(a, t.anonVector.eltType)
-        prefixSize <- {
-          val prefixType = t.sizePrefixType.getOrElse {
+        eltSize <- ty(a, t.eltType)
+        lengthSize <- {
+          val lengthRepType = t.lengthRepType.getOrElse {
             val fwSizeStoreSymbol = a.frameworkDefinitions.typeMap("FwSizeStoreType")
             a.typeMap(fwSizeStoreSymbol.getNodeId)
           }
-          ty(a, prefixType)
+          ty(a, lengthRepType)
         }
       }
-      yield prefixSize + n * eltSize
+      yield lengthSize + n * eltSize
     }
 
     override def enumeration(a: Analysis, t: Type.Enum) =

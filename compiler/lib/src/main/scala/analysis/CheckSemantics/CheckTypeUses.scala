@@ -115,11 +115,9 @@ object CheckTypeUses extends UseAnalyzer {
     def visitor(a: Analysis, aNode: Ast.Annotated[AstNode[Ast.DefVector]]) =
       for {
         a <- super.defVectorAnnotatedNode(a, aNode)
-        // Resolve and check the size-prefix type, if present.
-        // Its underlying type must be an unsigned primitive integer type.
-        sizePrefixType <- {
+        lengthRepType <- {
           val data = aNode._2.data
-          data.sizePrefixType match {
+          data.lengthRepType match {
             case Some(typeName) =>
               val t = a.typeMap(typeName.id)
               val loc = Locations.get(typeName.id)
@@ -128,7 +126,7 @@ object CheckTypeUses extends UseAnalyzer {
                   if pi.signedness == Type.PrimitiveInt.Unsigned => Right(Some(t))
                 case _ => Left(SemanticError.InvalidType(
                   loc,
-                  "vector size-prefix type must be an unsigned primitive integer type"
+                  "vector length representation type must be an unsigned primitive integer type"
                 ))
               }
             case None => Right(None)
@@ -139,8 +137,7 @@ object CheckTypeUses extends UseAnalyzer {
         val (_, node, _) = aNode
         val data = node.data
         val eltType = a.typeMap(data.eltType.id)
-        val anonVector = Type.AnonVector(None, eltType)
-        val t = Type.Vector(aNode, anonVector, sizePrefixType)
+        val t = Type.Vector(aNode, eltType, None, lengthRepType)
         a.assignType(node -> t)
       }
     visitIfNeeded(visitor)(a, aNode)

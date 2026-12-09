@@ -1,0 +1,5 @@
+fpp-check
+[ local path prefix ]/compiler/tools/fpp-check/test/vector/length_rep_type_not_integer.fpp:2.26
+vector V = [] U8 size 3: F32
+                         ^
+error: vector length representation type must be an unsigned primitive integer type

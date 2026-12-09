@@ -59,7 +59,7 @@ sealed trait Value {
   /** Negate a value */
   def unary_- : Option[Value] = None
 
-  /** Promote this value to an array, anonymous array, struct, or anonymous struct */
+  /** Promote this value to an array, anonymous array, vector, struct, or anonymous struct */
   final def promoteToAggregate(t: Type): Option[Value] = {
     def promoteToAnonArray(anonArray: Type.AnonArray): Option[Value.AnonArray] = {
       if (this.getType.isPromotableToArray)
@@ -77,6 +77,11 @@ sealed trait Value {
     def promoteToArray(array: Type.Array): Option[Value.Array] =
       for (anonArray <- promoteToAnonArray(array.anonArray))
         yield Value.Array(anonArray, array)
+    def promoteToVector(vector: Type.Vector): Option[Value.Vector] =
+      if (this.getType.isPromotableToArray)
+        for (elt <- this.convertToType(vector.eltType))
+          yield Value.Vector(Value.AnonArray(List(elt)), vector)
+      else None
     def promoteToAnonStruct(anonStruct: Type.AnonStruct): Option[Value.AnonStruct] = {
       def promote(in: List[Type.Struct.Member], out: Value.Struct.Members): Option[Value.AnonStruct] =
         in match {
@@ -96,6 +101,7 @@ sealed trait Value {
     t match {
       case anonArray : Type.AnonArray => promoteToAnonArray(anonArray)
       case array : Type.Array => promoteToArray(array)
+      case vector : Type.Vector => promoteToVector(vector)
       case anonStruct : Type.AnonStruct => promoteToAnonStruct(anonStruct)
       case struct : Type.Struct => promoteToStruct(struct)
       case _ => None
@@ -358,9 +364,8 @@ object Value {
             case None => None
           }
         }
-      val Type.AnonVector(maxSize, eltType) = vectorType.anonVector
-      if (Type.Vector.maxSizeAllows(Some(elements.size), maxSize))
-        for (elements <- convertElements(elements, eltType, Nil))
+      if (Type.Vector.maxSizeAllows(Some(elements.size), vectorType.maxSize))
+        for (elements <- convertElements(elements, vectorType.eltType, Nil))
           yield Vector(AnonArray(elements), vectorType)
       else None
     }

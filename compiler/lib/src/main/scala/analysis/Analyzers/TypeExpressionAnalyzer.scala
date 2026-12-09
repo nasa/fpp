@@ -75,9 +75,9 @@ trait TypeExpressionAnalyzer
     val (_, node1, _) = node
     val data = node1.data
     for {
-      a <- exprNode(a, data.size)
-      a <- opt(typeNameNode)(a, data.sizePrefixType)
       a <- typeNameNode(a, data.eltType)
+      a <- exprNode(a, data.size)
+      a <- opt(typeNameNode)(a, data.lengthRepType)
       a <- opt(exprNode)(a, data.default)
     } yield a
   }

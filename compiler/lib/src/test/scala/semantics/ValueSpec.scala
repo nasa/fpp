@@ -242,8 +242,11 @@ class ValueSpec extends AnyWordSpec {
       (createAnonArray(2, createU8(1)), vectorType, Some(vector)),
       (createAnonArray(2, createI32(1)), vectorType, Some(vector)),
       (createAnonArray(4, createU8(1)), vectorType, None),
-      (createI32(1), vectorType, None),
+      (createI32(1), vectorType, Some(Vector(AnonArray(List(createU8(1))), vectorType))),
+      (enumeration, vectorType, Some(Vector(AnonArray(List(createU8(0))), vectorType))),
+      (String("abc"), vectorType, None),
       (vector, vectorType2, Some(Vector(AnonArray(List.fill(2)(createU16(1))), vectorType2))),
+      (Vector(AnonArray(List.fill(4)(createU16(1))), vectorType2), vectorType, None),
       (array, vectorType2, Some(Vector(AnonArray(List.fill(3)(createU16(0))), vectorType2))),
       (vector, arrayType, None),
     )

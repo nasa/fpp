@@ -115,7 +115,8 @@ object EvalConstantExprs extends UseAnalyzer {
         val eltType = a.typeMap(node.id) match {
           case Type.AnonArray(_, eltType) => eltType
           case Type.Array(_, Type.AnonArray(_, eltType), _, _) => eltType
-          case _ => throw InternalError("element type of array expression should be AnonArray or Array")
+          case Type.Vector(_, eltType, _, _, _, _) => eltType
+          case _ => throw InternalError("element type of array expression should be AnonArray, Array, or Vector")
         }
         def f(node: AstNode[Ast.Expr]) = {
           val v = a.valueMap(node.id)
@@ -333,7 +334,7 @@ object EvalConstantExprs extends UseAnalyzer {
     override def vector(a: Analysis, t: Type.Vector) =
       for {
         a <- defVectorAnnotatedNode(a, t.node)
-        a <- finalizeIfNeeded(a, t.anonVector.eltType)
+        a <- finalizeIfNeeded(a, t.eltType)
         a <- FinalizeTypeDefs.defVectorAnnotatedNode(a, t.node)
       } yield a
 

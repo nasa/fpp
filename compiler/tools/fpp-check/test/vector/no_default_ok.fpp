@@ -1,11 +1,11 @@
 type FwSizeStoreType = U16
 
-vector V = [size 4] U8
+vector V = [] U8 size 4
 
 passive component C {
-  vector V = [size 4] U8
+  vector V = [] U8 size 4
 }
 
 module M {
-  vector V = [size 4] U8
+  vector V = [] U8 size 4
 }

@@ -100,8 +100,6 @@ trait BasicUseAnalyzer extends TypeExpressionAnalyzer {
   }
 
   override def defVectorAnnotatedNode(a: Analysis, node: Ast.Annotated[AstNode[Ast.DefVector]]) = {
-    // A vector whose size specifier omits a size-prefix type has an implied
-    // use of the framework type FwSizeStoreType (see ConstructImpliedUseMap).
     val id = node._2.id
     for {
       a <- visitImpliedUses(a, id)

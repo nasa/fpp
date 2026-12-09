@@ -1,0 +1,6 @@
+fpp-check
+[ local path prefix ]/compiler/tools/fpp-check/test/vector/template_arg_too_long.fpp:8.35
+  vector W = [] U8 size 3 default v
+                                  ^
+  expanded at [ local path prefix ]/compiler/tools/fpp-check/test/vector/template_arg_too_long.fpp:11.1
+error: cannot convert value [ 1: U8, 2: U8, 3: U8, 4: U8 ]: V4 to type vector W

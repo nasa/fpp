@@ -55,15 +55,16 @@ object Types {
 
   def vector(
     name: Ast.Ident,
-    anonVector: AnonVector = AnonVector(None, U32),
-    sizePrefixType: Option[Type] = None,
+    eltType: Type = U32,
+    maxSize: Option[Array.Size] = None,
+    lengthRepType: Option[Type] = None,
     id: AstNode.Id = 0
   ): Vector = {
+    val eltTypeName = AstNode.create(Ast.TypeNameInt(Ast.U32))
     val size = AstNode.create(Ast.ExprLiteralInt("1"))
-    val eltType = AstNode.create(Ast.TypeNameInt(Ast.U32))
-    val d = Ast.DefVector(name, size, None, eltType, None, None, false)
+    val d = Ast.DefVector(name, eltTypeName, size, None, None, None, false)
     val anode = annotatedNode(d, id)
-    Vector(anode, anonVector, sizePrefixType)
+    Vector(anode, eltType, maxSize, lengthRepType)
   }
 
   val defaultAbsType: AbsType = absType("T", 0)
@@ -71,6 +72,6 @@ object Types {
   val defaultEnum: Enum = enumeration("E", I32, 2)
   val defaultStruct: Struct = struct("S", AnonStruct(Map()), 3)
   val defaultAliasType: AliasType = aliasType("TAlias", defaultAbsType, 4)
-  val defaultVector: Vector = vector("V", AnonVector(None, I32), None, 5)
+  val defaultVector: Vector = vector("V", I32, None, None, 5)
 
 }

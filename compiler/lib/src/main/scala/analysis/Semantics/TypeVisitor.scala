@@ -15,8 +15,6 @@ trait TypeVisitor {
 
   def anonStruct(in: In, t: Type.AnonStruct): Out = default(in, t)
 
-  def anonVector(in: In, t: Type.AnonVector): Out = default(in, t)
-
   def array(in: In, t: Type.Array): Out = default(in, t)
 
   def boolean(in: In): Out = default(in, Type.Boolean)
@@ -45,7 +43,6 @@ trait TypeVisitor {
       case t : Type.AliasType => aliasType(in, t)
       case t : Type.AnonArray => anonArray(in, t)
       case t : Type.AnonStruct => anonStruct(in, t)
-      case t : Type.AnonVector => anonVector(in, t)
       case t : Type.Array => array(in, t)
       case Type.Boolean => boolean(in)
       case t : Type.Enum => enumeration(in, t)

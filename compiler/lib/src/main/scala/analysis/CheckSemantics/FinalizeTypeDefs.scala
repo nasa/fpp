@@ -57,11 +57,13 @@ object FinalizeTypeDefs
             val id = defaultNode.id
             val v = a.valueMap(id)
             val loc = Locations.get(id)
-            for (_ <- Analysis.convertTypes(loc, v.getType -> arrayType))
-              yield {
-                val array @ Value.Array(_, _) = Analysis.convertValueToType(v, arrayType).runtimeChecked
-                array
-              }
+            for {
+              _ <- Analysis.convertTypes(loc, v.getType -> arrayType)
+              v <- Analysis.convertValueToType(loc, v -> arrayType)
+            } yield {
+              val array @ Value.Array(_, _) = v.runtimeChecked
+              array
+            }
           }
           case None => {
             val Some(anonArray) = arrayType.anonArray.getDefaultValue.runtimeChecked
@@ -122,11 +124,13 @@ object FinalizeTypeDefs
             val id = defaultNode.id
             val v = a.valueMap(id)
             val loc = Locations.get(id)
-            for (_ <- Analysis.convertTypes(loc, v.getType -> structType))
-              yield {
-                val struct @ Value.Struct(_, _) = Analysis.convertValueToType(v, structType).runtimeChecked
-                struct
-              }
+            for {
+              _ <- Analysis.convertTypes(loc, v.getType -> structType)
+              v <- Analysis.convertValueToType(loc, v -> structType)
+            } yield {
+              val struct @ Value.Struct(_, _) = v.runtimeChecked
+              struct
+            }
           }
           case None => {
             val Some(anonStruct) = structType.anonStruct.getDefaultValue.runtimeChecked
@@ -180,37 +184,36 @@ object FinalizeTypeDefs
       val node = aNode._2
       val data = node.data
       // Get the type of this node as a vector type V
-      val vectorType @ Type.Vector(_, _, _, _, _) = a.typeMap(node.id).runtimeChecked
+      val vectorType @ Type.Vector(_, _, _, _, _, _) = a.typeMap(node.id).runtimeChecked
       for {
         // Visit the element type of V, to update its members
-        eltType <- TypeVisitor.ty(a, vectorType.anonVector.eltType)
-        // Visit the size-prefix type of V, if present, to resolve aliases
-        sizePrefixType <- vectorType.sizePrefixType match {
-          case Some(t) => for (t1 <- TypeVisitor.ty(a, t)) yield Some(t1)
-          case None => Right(None)
-        }
-        // Update the maximum size, element type, and size-prefix type in V
+        eltType <- TypeVisitor.ty(a, vectorType.eltType)
+        // Visit the length representation type of V, if present, to resolve aliases
+        lengthRepType <- Result.mapOpt(vectorType.lengthRepType, TypeVisitor.ty(a, _))
+        // Update the maximum size, element type, and length representation type in V
         size <- a.getArraySize(data.size.id)
-        vectorType <- {
-          val anonVector = Type.AnonVector(Some(size.toInt), eltType)
-          Right(vectorType.copy(anonVector = anonVector, sizePrefixType = sizePrefixType))
-        }
+        vectorType <- Right(
+          vectorType.copy(
+            eltType = eltType,
+            maxSize = Some(size.toInt),
+            lengthRepType = lengthRepType
+          )
+        )
         // Compute the default value
         default <- data.default match {
           case Some(defaultNode) => {
             val id = defaultNode.id
             val v = a.valueMap(id)
             val loc = Locations.get(id)
-            for (_ <- Analysis.convertTypes(loc, v.getType -> vectorType))
-              yield {
-                val vector @ Value.Vector(_, _) = Analysis.convertValueToType(v, vectorType).runtimeChecked
-                vector
-              }
+            for {
+              _ <- Analysis.convertTypes(loc, v.getType -> vectorType)
+              v <- Analysis.convertValueToType(loc, v -> vectorType)
+            } yield {
+              val vector @ Value.Vector(_, _) = v.runtimeChecked
+              vector
+            }
           }
-          case None => {
-            // The default value is the empty vector, i.e., the value of length zero
-            Right(Value.Vector(Value.AnonArray(Nil), vectorType))
-          }
+          case None => Right(Value.Vector(Value.AnonArray(Nil), vectorType))
         }
         // Compute the format
         format <- Result.mapOpt(
@@ -289,10 +292,6 @@ object FinalizeTypeDefs
     override def vector(a: Analysis, t: Type.Vector) =
       for (a <- defVectorAnnotatedNode(a, t.node))
         yield a.typeMap(t.node._2.id)
-
-    override def anonVector(a: Analysis, t: Type.AnonVector) =
-      for (eltType <- ty(a, t.eltType))
-        yield Type.AnonVector(t.maxSize, eltType)
 
     override def anonStruct(a: Analysis, t: Type.AnonStruct) = {
       def visitor(member: Type.Struct.Member): Result.Result[Type.Struct.Member] = 

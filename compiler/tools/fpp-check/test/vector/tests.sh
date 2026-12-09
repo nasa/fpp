@@ -1,7 +1,10 @@
 tests="
+array_default_ok
 default_ok
 no_default_ok
-size_prefix_ok
+length_rep_type_ok
+scalar_default_ok
+template_arg_ok
 enum_element_ok
 nested_ok
 sizeof_ok
@@ -10,10 +13,11 @@ struct_member_ok
 dictionary_ok
 default_too_long
 invalid_size
-size_prefix_signed
-size_prefix_not_integer
+length_rep_type_signed
+length_rep_type_not_integer
 missing_size_store_type
-scalar_default
+scalar_default_mismatch
+template_arg_too_long
 dictionary_not_displayable
 format_too_many_fields
 cycle

@@ -92,19 +92,15 @@ object ConstructImpliedUseMap
   ) = {
     val node = aNode._2
     val id = node.id
-    val a1 = node.data.sizePrefixType match {
-      // An explicit size-prefix type is an ordinary type use, handled by the
-      // superclass recursion. No implied use.
+    val a1 = node.data.lengthRepType match {
       case Some(_) => a
-      // When the size-prefix type is omitted, the size specifier represents an
-      // implied use of the framework type FwSizeStoreType.
       case None =>
         val identList = List("FwSizeStoreType")
         val id1 = ImpliedUse.replicateId(id)
         val impliedUse = ImpliedUse.fromIdentListAndId(
           identList,
           id1,
-          List("use of a vector type without a size-prefix type requires this definition")
+          List("use of a vector type without a length representation type requires this definition")
         )
         val map = Map(ImpliedUse.Kind.Type -> Set(impliedUse))
         a.copy(impliedUseMap = a.impliedUseMap + (id -> map))
