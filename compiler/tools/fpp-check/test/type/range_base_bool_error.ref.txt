@@ -1,0 +1,5 @@
+fpp-check
+[ local path prefix ]/compiler/tools/fpp-check/test/type/range_base_bool_error.fpp:1.10
+type T = bool in [0, 1]
+         ^
+error: bool is not a primitive numeric type

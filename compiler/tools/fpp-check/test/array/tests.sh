@@ -3,6 +3,9 @@ default_error
 default_float_overflow_error
 default_ok
 default_out_of_range_error
+default_range_element_error
+default_range_error
+default_range_ok
 default_shadowed_error
 default_shadowed_ok
 dictionary_not_displayable
@@ -22,6 +25,9 @@ format_not_numeric
 format_numeric
 format_ok
 format_precision_too_large
+format_range_float_not_int
+format_range_int_not_rational
+format_range_ok
 format_too_many_repls
 invalid_size
 large_size

@@ -1,0 +1,5 @@
+fpp-check
+[ local path prefix ]/compiler/tools/fpp-check/test/type/range_bound_bool_error.fpp:1.20
+type T = U8 in [0, true]
+                   ^
+error: cannot convert bool to U8

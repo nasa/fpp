@@ -1,0 +1,5 @@
+fpp-check
+[ local path prefix ]/compiler/tools/fpp-check/test/struct/format_range_float_not_int.fpp:2.24
+struct S { x: T format "{d}" }
+                       ^
+error: invalid format string: T is not an integer type

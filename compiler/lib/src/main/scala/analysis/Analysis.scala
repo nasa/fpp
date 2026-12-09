@@ -612,11 +612,16 @@ object Analysis {
       else if (format.fields.size > ts.size)
         Left(SemanticError.InvalidFormatString(loc, "too many replacement fields"))
       else Right(())
+    // A range type is formatted as its base type
+    def formatType(t: Type) = t.getUnderlyingType match {
+      case range : Type.Range => range.baseType.getUnderlyingType
+      case t1 => t1
+    }
     def checkNumericField(pair: (Type, Format.Field)) = {
       val (t, field) = pair
       val loc = Locations.get(node.id)
       for {
-        _ <- if (field.isInteger && !t.getUnderlyingType.isInt)
+        _ <- if (field.isInteger && !formatType(t).isInt)
                Left(SemanticError.InvalidFormatString(loc, s"$t is not an integer type"))
              else Right(())
         _ <- field match {
@@ -631,7 +636,7 @@ object Analysis {
                  else Right(())
                case _ => Right(())
              }
-        _ <- if (field.isRational && !t.getUnderlyingType.isFloat)
+        _ <- if (field.isRational && !formatType(t).isFloat)
                Left(SemanticError.InvalidFormatString(loc, s"$t is not a floating-point type"))
              else Right(())
       }

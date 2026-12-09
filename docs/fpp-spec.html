@@ -9967,7 +9967,7 @@ according to the following rules.</p>
 <p>For each range bound <em>B</em>, if <em>B</em> is an expression <em>e</em>, then <em>e</em> must have
 a type that <a href="#Type-Checking_Type-Conversion">may be converted to</a> <em>T'</em>, and
 it must must evaluate to a value that <a href="#Evaluation_Type-Conversion">may be converted
-to a value of type <em>T''</em></a>.</p>
+to a value of type <em>T'</em></a>.</p>
 </li>
 <li>
 <p>Let <em>T</em> be the <a href="#Types_Range-Types">range type</a> <em>T'</em> <code>in</code> <em>range</em>,
@@ -9991,12 +9991,13 @@ type T5 = I16 in [--, 10) # T5 represents I16 values v in the range -32768 &lt;=
 type T6 = U16 in [0, --) # T6 represents U16 values v in the range 0 &lt;= v &lt;= 65535
 type T7 = U16 in [0, --] # T7 represents U16 values v in the range 0 &lt;= v &lt;= 65535
 type T8 = U16 in [--, --] # T8 represents all U16 values
-type T9 = U8 in [0, 256] # T9 is invalid: 256 may not be strictly converted to U8
+type T9 = U8 in [0, 256] # T9 is invalid: 256 may not be converted to U8
 type T10 = U8 in [1, 0] # T10 is invalid: The specified range has no values
 type T11 = F32 in [--, 10.5] # T11 represents all F32 values less than or equal to 10.5
 type T12 = F32 in [--, 10.5) # T12 represents all F32 values less than 10.5
-type T13 = T12 in [0, --] # T13 represents all F32 values v in the range 0 &lt;= v &lt; 10.5
-type T14 = T13 in [0, 11] # T14 is invalid: 11 may not be strictly converted to T12</code></pre>
+type T13 = T12 in [0, --] # T13 is invalid: The base type T12 is not a primitive numeric type
+type F32Alias = F32
+type T14 = F32Alias in [0, --] # T14 represents all F32 values v in the range 0 &lt;= v</code></pre>
 </div>
 </div>
 </div>
@@ -12664,7 +12665,7 @@ Otherwise <em>n</em> must be less than or equal to <em>n'</em>.</p>
 associated with <em>T</em> is a value of <em>T</em>.
 In particular, a valid range type must contain at least one value.
 For example, <code>U32 in (1, 0)</code> is not a valid range type.
-The the default value is 2, which does not lie in the range.</p>
+The default value is 2, which does not lie in the range.</p>
 </div>
 <div class="paragraph">
 <p>Note the following:</p>
@@ -12917,7 +12918,11 @@ of <em>T</em> if and only if <em>T</em> is a valid range type.</p>
 <ol class="lowerroman" type="i">
 <li>
 <p>If <em>T</em> has a lower bound and the lower bound is a valid value
-of the base type, then the default value is the lower bound.</p>
+of <em>T</em>, then the default value is the lower bound.</p>
+</li>
+<li>
+<p>Otherwise if <em>T</em> has a lower bound and the lower bound is the
+largest value of the base type, then the default value is the lower bound.</p>
 </li>
 <li>
 <p>Otherwise if <em>T</em> has a lower bound, then the default value
@@ -12926,6 +12931,10 @@ is the lower bound plus one.</p>
 <li>
 <p>Otherwise if <em>T</em> has an upper bound and the upper bound is
 a valid value of <em>T</em>, then the default value is the upper bound.</p>
+</li>
+<li>
+<p>Otherwise if <em>T</em> has an upper bound and the upper bound is the
+smallest value of the base type, then the default value is the upper bound.</p>
 </li>
 <li>
 <p>Otherwise if <em>T</em> has an upper bound, then the default value
@@ -12956,7 +12965,7 @@ is the smallest value of the base type that is greater than the lower bound.</p>
 </li>
 <li>
 <p>Otherwise if <em>T</em> has an upper bound and the upper bound is
-a valid value of the base type, then the default value is the upper bound.</p>
+a valid value of <em>T</em>, then the default value is the upper bound.</p>
 </li>
 <li>
 <p>Otherwise if <em>T</em> has an upper bound and the upper bound is NaN
@@ -12964,7 +12973,7 @@ or - infinity, then the default value is the upper bound.</p>
 </li>
 <li>
 <p>Otherwise if <em>T</em> has an upper bound, then the default value
-is the greatest value of the base type that is less than the lower bound.</p>
+is the greatest value of the base type that is less than the upper bound.</p>
 </li>
 <li>
 <p>Otherwise the default value is zero.</p>
@@ -15135,7 +15144,7 @@ equivalent.</p>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-04 16:57:39 -0800
+Last updated 2026-12-08 13:39:00 -0800
 </div>
 </div>
 <script src="code-prettify/run_prettify.js"></script>

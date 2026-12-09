@@ -1,0 +1,5 @@
+fpp-check
+[ local path prefix ]/compiler/tools/fpp-check/test/type/range_bound_struct_error.fpp:1.20
+type T = U8 in [0, { x = 1 }]
+                   ^
+error: cannot convert { x: Integer } to U8

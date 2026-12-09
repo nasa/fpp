@@ -198,7 +198,7 @@ according to the following rules.
 . For each range bound _B_, if _B_ is an expression _e_, then _e_ must have
   a type that <<Type-Checking_Type-Conversion, may be converted to>> _T'_, and 
   it must must evaluate to a value that <<Evaluation_Type-Conversion,may be converted 
-  to a value of type _T''_>>.
+  to a value of type _T'_>>.
 
 . Let _T_ be the <<Types_Range-Types,range type>> _T'_ `in` _range_,
   where _range_ is constructed from the range in the type name by substituting
@@ -218,10 +218,11 @@ type T5 = I16 in [--, 10) # T5 represents I16 values v in the range -32768 <= v 
 type T6 = U16 in [0, --) # T6 represents U16 values v in the range 0 <= v <= 65535
 type T7 = U16 in [0, --] # T7 represents U16 values v in the range 0 <= v <= 65535
 type T8 = U16 in [--, --] # T8 represents all U16 values
-type T9 = U8 in [0, 256] # T9 is invalid: 256 may not be strictly converted to U8
+type T9 = U8 in [0, 256] # T9 is invalid: 256 may not be converted to U8
 type T10 = U8 in [1, 0] # T10 is invalid: The specified range has no values
 type T11 = F32 in [--, 10.5] # T11 represents all F32 values less than or equal to 10.5
 type T12 = F32 in [--, 10.5) # T12 represents all F32 values less than 10.5
-type T13 = T12 in [0, --] # T13 represents all F32 values v in the range 0 <= v < 10.5
-type T14 = T13 in [0, 11] # T14 is invalid: 11 may not be strictly converted to T12
+type T13 = T12 in [0, --] # T13 is invalid: The base type T12 is not a primitive numeric type
+type F32Alias = F32
+type T14 = F32Alias in [0, --] # T14 represents all F32 values v in the range 0 <= v
 ----
