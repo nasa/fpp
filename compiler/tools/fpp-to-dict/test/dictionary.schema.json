@@ -18,7 +18,8 @@
                         "float",
                         "bool",
                         "string",
-                        "qualifiedIdentifier"
+                        "qualifiedIdentifier",
+                        "range"
                     ]
                 },
                 "size": {
@@ -26,11 +27,35 @@
                 },
                 "signed": {
                     "type": "boolean"
+                },
+                "baseType": {
+                    "$ref": "#/$defs/typeDescriptor"
+                },
+                "lowerBound": {
+                    "$ref": "#/$defs/rangeBound"
+                },
+                "upperBound": {
+                    "$ref": "#/$defs/rangeBound"
                 }
             },
             "required": [
                 "name",
                 "kind"
+            ]
+        },
+        "rangeBound": {
+            "type": "object",
+            "properties": {
+                "value": {
+                    "type": "number"
+                },
+                "inclusive": {
+                    "type": "boolean"
+                }
+            },
+            "required": [
+                "value",
+                "inclusive"
             ]
         },
         "enumeratedConstantsDescriptor": {
@@ -185,6 +210,46 @@
                             "qualifiedName",
                             "size",
                             "elementType",
+                            "default"
+                        ]
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "kind": {
+                                "type": "string",
+                                "enum": [
+                                    "vector"
+                                ]
+                            },
+                            "qualifiedName": {
+                                "type": "string"
+                            },
+                            "maxSize": {
+                                "type": "number"
+                            },
+                            "elementType": {
+                                "$ref": "#/$defs/typeDescriptor"
+                            },
+                            "lengthRepresentationType": {
+                                "$ref": "#/$defs/typeDescriptor"
+                            },
+                            "default": {
+                                "type": "array"
+                            },
+                            "format": {
+                                "type": "string"
+                            },
+                            "annotation": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "kind",
+                            "qualifiedName",
+                            "maxSize",
+                            "elementType",
+                            "lengthRepresentationType",
                             "default"
                         ]
                     },
