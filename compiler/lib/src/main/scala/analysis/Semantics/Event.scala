@@ -51,9 +51,24 @@ object Event {
         def getMember(member: String, maxValue: BigInt) = {
           def getAnonStructValue =
             val v = a.valueMap(id)
+            val usecondsType = {
+              def getBound(intValue: Int) =
+                val expr = Ast.ExprLiteralInt(intValue.toString)
+                val exprNode = AstNode.create(expr, id)
+                val boundValue = Value.PrimitiveInt(intValue, Type.PrimitiveInt.U32)
+                Type.Range.Bound(
+                  Ast.TypeNameRange.BoundKind.INCLUSIVE,
+                  exprNode,
+                  Some(boundValue)
+                )
+              val lowerBound = getBound(0)
+              val upperBound = getBound(999999)
+              Type.Range(Type.U32, Some(lowerBound), Some(upperBound))
+            }
             val members = Map(
               ("seconds", Type.U32),
-              ("useconds", Type.U32)
+              ("useconds", usecondsType)
+              //("useconds", Type.U32)
             )
             val t = Type.AnonStruct(members)
             Analysis.convertValueToType(loc, v -> t)
@@ -64,18 +79,16 @@ object Event {
           def getPrimitiveIntValue(v: Value) =
             val Value.PrimitiveInt(piv, Type.PrimitiveInt.U32) = v.runtimeChecked
             piv
-          // TODO: Remove this once we have the range checking in place
           def checkRange(v: BigInt) =
             if v < 0 || v > maxValue
-            then Left(
-              SemanticError.InvalidIntValue(
-                loc, v, s"$member must be in the range [0, $maxValue]"
-              )
-            )
+            then
+              val msg = s"$member must be in the range [0, $maxValue]"
+              Left(SemanticError.InvalidIntValue(loc, v, msg))
             else Right(v.longValue)
           for {
             v <- getAnonStructValue
             v <- getIntervalValue(v)
+            //_ <- Right(System.out.println(s"value=$v"))
             v <- Right(getPrimitiveIntValue(v))
             v <- checkRange(v)
           }
