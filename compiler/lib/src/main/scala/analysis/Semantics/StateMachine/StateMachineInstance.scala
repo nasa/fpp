@@ -34,7 +34,7 @@ object StateMachineInstance {
     val data = aNode._2.data
     val qid = data.stateMachine
     val priorityNode = data.priority
-    val priority = a.getBigIntValueOpt(priorityNode)
+    val priority = a.getBigIntValueUncheckedOpt(priorityNode)
     val queueFull = Analysis.getQueueFull(data.queueFull)
 
     for {

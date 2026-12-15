@@ -260,7 +260,7 @@ object PortInstance {
         )
         else Right(())
       }
-      val priority = a.getBigIntValueOpt(data.priority)
+      val priority = a.getBigIntValueUncheckedOpt(data.priority)
       for {
         _ <- Analysis.checkForDuplicateParameter(data.params)
         _ <- checkRefParams(data.params)
@@ -301,7 +301,7 @@ object PortInstance {
       // Get the size
       size <- getArraySize(a, specifier.size)
       // Get the priority
-      priority <- Right(a.getBigIntValueOpt(specifier.priority))
+      priority <- Right(a.getBigIntValueUncheckedOpt(specifier.priority))
       // Get the type
       ty <- specifier.port match {
         case Some(qid) => a.useDefMap(qid.id) match {
@@ -378,7 +378,7 @@ object PortInstance {
         case (_, None) => Right(())
       }
       // Get the priority
-      priority <- Right(a.getBigIntValueOpt(specifier.priority))
+      priority <- Right(a.getBigIntValueUncheckedOpt(specifier.priority))
     }
     yield {
       val queueFull = specifier.kind match {

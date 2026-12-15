@@ -357,8 +357,8 @@ case class Analysis(
     for (ts <- getTopologySymbol(id))
       yield this.dictionaryMap(ts)
 
-  /** Gets a BigInt value from an AST node */
-  def getBigIntValue(id: AstNode.Id): BigInt = {
+  /** Gets a BigInt value from an AST node without checking the conversion */
+  def getBigIntValueUnchecked(id: AstNode.Id): BigInt = {
     val Value.Integer(v) = Analysis.convertValueToTypeUnchecked(
       valueMap(id),
       Type.Integer
@@ -366,25 +366,36 @@ case class Analysis(
     v
   }
 
+  /** Gets a BigInt value from an AST */
+  def getBigIntValue(id: AstNode.Id): Result.Result[BigInt] =
+    val loc = Locations.get(id)
+    val v = valueMap(id)
+    for (iv <- Analysis.convertValueToType(loc, v -> Type.Integer))
+    yield
+      val Value.Integer(biv) = iv.runtimeChecked
+      biv
+
   /** Gets the implied uses for an AST node */
   def getImpliedUses(kind: ImpliedUse.Kind, id: AstNode.Id): Set[ImpliedUse] =
     impliedUseMap.get(id).getOrElse(Map()).get(kind).getOrElse(Set())
 
   /** Gets an int value from an AST node */
-  def getIntValue(id: AstNode.Id): Result.Result[Int] = {
-    val v = getBigIntValue(id)
-    if (v >= Int.MinValue && v <= Int.MaxValue) {
-      Right(v.intValue)
+  def getIntValue(id: AstNode.Id): Result.Result[Int] =
+    for {
+      v <- getBigIntValue(id)
+      result <- {
+        if v >= Int.MinValue && v <= Int.MaxValue
+        then Right(v.intValue)
+        else
+          val loc = Locations.get(id)
+          Left(SemanticError.InvalidIntValue(loc, v, "value out of range"))
+      }
     }
-    else {
-      val loc = Locations.get(id)
-      Left(SemanticError.InvalidIntValue(loc, v, "value out of range"))
-    }
-  }
+    yield result
 
   /** Gets a nonnegative BigInt value from an AST node */
   def getNonnegativeBigIntValue(id: AstNode.Id): Result.Result[BigInt] = {
-    val v = getBigIntValue(id)
+    val v = getBigIntValueUnchecked(id)
     if (v >= 0) Right(v)
       else Left(SemanticError.InvalidIntValue(
         Locations.get(id),
@@ -407,8 +418,8 @@ case class Analysis(
     yield v
 
   /** Gets an optional BigInt value from an AST node */
-  def getBigIntValueOpt[T](nodeOpt: Option[AstNode[T]]): Option[BigInt] =
-    nodeOpt.map((node: AstNode[T]) => getBigIntValue(node.id))
+  def getBigIntValueUncheckedOpt[T](nodeOpt: Option[AstNode[T]]): Option[BigInt] =
+    nodeOpt.map((node: AstNode[T]) => getBigIntValueUnchecked(node.id))
 
   /** Gets an optional int value from an AST node */
   def getIntValueOpt[T](nodeOpt: Option[AstNode[T]]): Result.Result[Option[Int]] =

@@ -14,7 +14,7 @@ object CheckFrameworkConstantValues {
     checkers.get(name).map(_(a, name, s)).getOrElse(Right(a))
 
   private def requireNonnegativeIntegerConstant(a: Analysis, name: String, s: Symbol.Constant) =
-    val v = a.getBigIntValue(s.getNodeId)
+    val v = a.getBigIntValueUnchecked(s.getNodeId)
     if (v >= 0) then Right(a) else 
       val valueId = s.node._2.data.value.id
       Left(
@@ -26,7 +26,7 @@ object CheckFrameworkConstantValues {
       )
 
   private def requirePositiveIntegerConstant(a: Analysis, name: String, s: Symbol.Constant) =
-    val v = a.getBigIntValue(s.getNodeId)
+    val v = a.getBigIntValueUnchecked(s.getNodeId)
     if (v > 0) then Right(a) else 
       val valueId = s.node._2.data.value.id
       Left(
@@ -38,7 +38,7 @@ object CheckFrameworkConstantValues {
       )
 
   private def requireStringSizeConstant(a: Analysis, name: String, s: Symbol.Constant) =
-    val v = a.getBigIntValue(s.getNodeId)
+    val v = a.getBigIntValueUnchecked(s.getNodeId)
     if (Type.String.isValidSize(v)) then Right(a) else
       val valueId = s.node._2.data.value.id
       val error = Left(

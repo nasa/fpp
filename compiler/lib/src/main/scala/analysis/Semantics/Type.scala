@@ -650,7 +650,7 @@ object Type {
           ty(a, storeSizeType)
         }
       } yield {
-        val dataSize = a.getBigIntValueOpt(t.size) match {
+        val dataSize = a.getBigIntValueUncheckedOpt(t.size) match {
           case Some(v) => v
           case _ =>
             val defaultStringSizeSymbol =
