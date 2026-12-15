@@ -359,11 +359,12 @@ case class Analysis(
 
   /** Gets a BigInt value from an AST node without checking the conversion */
   def getBigIntValueUnchecked(id: AstNode.Id): BigInt = {
-    val Value.Integer(v) = Analysis.convertValueToTypeUnchecked(
-      valueMap(id),
-      Type.Integer
-    ).runtimeChecked
-    v
+    val v1 = valueMap(id)
+    val v2 = v1.convertToType(Type.Integer).getOrElse(
+      throw InternalError(s"cannot convert value $v1 to type Integer")
+    )
+    val Value.Integer(v3) = v2.runtimeChecked
+    v3
   }
 
   /** Gets a BigInt value from an AST */
@@ -416,6 +417,11 @@ case class Analysis(
     yield v
 
   /** Gets an optional BigInt value from an AST node */
+  def getBigIntValueOpt[T](nodeOpt: Option[AstNode[T]]):
+    Result.Result[Option[BigInt]] =
+    Result.mapOpt(nodeOpt, (node: AstNode[T]) => getBigIntValue(node.id))
+
+  /** Gets an optional BigInt value from an AST node without checking the conversion */
   def getBigIntValueUncheckedOpt[T](nodeOpt: Option[AstNode[T]]): Option[BigInt] =
     nodeOpt.map((node: AstNode[T]) => getBigIntValueUnchecked(node.id))
 
@@ -661,13 +667,6 @@ object Analysis {
       case false => Left(SemanticError.TypeMismatch(loc, s"cannot convert $t1 to $t2"))
     }
   }
-
-  /** Convert a value to a type with no checking */
-  def convertValueToTypeUnchecked(v: Value, t: Type): Value =
-    v.convertToType(t) match {
-      case Some(v) => v
-      case None => throw InternalError(s"cannot convert value $v to type $t")
-    }
 
   /** Convert a value to a type */
   def convertValueToType(loc: Location, pair: (Value, Type)): Result.Result[Value] =

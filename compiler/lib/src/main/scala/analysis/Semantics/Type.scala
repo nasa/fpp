@@ -650,6 +650,8 @@ object Type {
           ty(a, storeSizeType)
         }
       } yield {
+        // We have run FinalizeTypeDefs, so if t.size is present, then its
+        // value must be convertible to Integer
         val dataSize = a.getBigIntValueUncheckedOpt(t.size) match {
           case Some(v) => v
           case _ =>

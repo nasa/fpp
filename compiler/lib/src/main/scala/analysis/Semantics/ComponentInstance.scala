@@ -85,7 +85,7 @@ object ComponentInstance {
         componentKind,
       )(
         "priority",
-        node => Right(a.getBigIntValueUncheckedOpt(node)),
+        node => a.getBigIntValueOpt(node),
         data.priority
       )
       cpu <- getActiveAttribute(
@@ -93,7 +93,7 @@ object ComponentInstance {
         componentKind,
       )(
         "CPU affinity",
-        node => Right(a.getBigIntValueUncheckedOpt(node)),
+        node => a.getBigIntValueOpt(node),
         data.cpu
       )
     }

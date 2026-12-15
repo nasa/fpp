@@ -14,41 +14,40 @@ object CheckFrameworkConstantValues {
     checkers.get(name).map(_(a, name, s)).getOrElse(Right(a))
 
   private def requireNonnegativeIntegerConstant(a: Analysis, name: String, s: Symbol.Constant) =
-    val v = a.getBigIntValueUnchecked(s.getNodeId)
-    if (v >= 0) then Right(a) else 
-      val valueId = s.node._2.data.value.id
-      Left(
-        SemanticError.InvalidIntValue(
-          Locations.get(valueId),
-          v,
-          s"framework definition $name must be a nonnegative integer constant"
-        )
-      )
+    for {
+      v <- a.getBigIntValue(s.getNodeId)
+      _ <- if v >= 0 then Right(())
+           else
+             val id = s.node._2.data.value.id
+             val loc = Locations.get(id)
+             val msg = s"framework definition $name must be a nonnegative integer constant"
+             Left(SemanticError.InvalidIntValue(loc, v, msg))
+    }
+    yield a
 
   private def requirePositiveIntegerConstant(a: Analysis, name: String, s: Symbol.Constant) =
-    val v = a.getBigIntValueUnchecked(s.getNodeId)
-    if (v > 0) then Right(a) else 
-      val valueId = s.node._2.data.value.id
-      Left(
-        SemanticError.InvalidIntValue(
-          Locations.get(valueId),
-          v,
-          s"framework definition $name must be a positive integer constant"
-        )
-      )
+    for {
+      v <- a.getBigIntValue(s.getNodeId)
+      _ <- if v > 0 then Right(())
+           else 
+             val id = s.node._2.data.value.id
+             val loc = Locations.get(id)
+             val msg = s"framework definition $name must be a positive integer constant"
+             Left(SemanticError.InvalidIntValue(loc, v, msg))
+    }
+    yield a
 
   private def requireStringSizeConstant(a: Analysis, name: String, s: Symbol.Constant) =
-    val v = a.getBigIntValueUnchecked(s.getNodeId)
-    if (Type.String.isValidSize(v)) then Right(a) else
-      val valueId = s.node._2.data.value.id
-      val error = Left(
-        SemanticError.InvalidStringSize(
-          Locations.get(valueId),
-          v
-        )
-      )
-      val annotation = s"framework definition $name must be a string size constant"
-      Result.annotateResult(error, annotation)
+    for {
+      v <- a.getBigIntValue(s.getNodeId)
+      _ <- if Type.String.isValidSize(v) then Right(()) else
+             val id = s.node._2.data.value.id
+             val loc = Locations.get(id)
+             val error = Left(SemanticError.InvalidStringSize(loc, v))
+             val annotation = s"framework definition $name must be a string size constant"
+             Result.annotateResult(error, annotation)
+    }
+    yield a
 
   private val checkers = Map(
     "FW_ASSERT_COUNT_MAX" -> requireNonnegativeIntegerConstant,

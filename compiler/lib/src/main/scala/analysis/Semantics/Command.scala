@@ -93,7 +93,7 @@ object Command {
             Left(SemanticError.InvalidQueueFull(loc))
           case (_, None) => Right(())
         }
-        priority <- Right(a.getBigIntValueUncheckedOpt(data.priority))
+        priority <- a.getBigIntValueOpt(data.priority)
         _ <- Analysis.checkForDuplicateParameter(data.params)
         _ <- checkRefParams(data.params)
         _ <- a.checkDisplayableParams(data.params, "type of command parameter is not displayable")

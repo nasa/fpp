@@ -34,10 +34,10 @@ object StateMachineInstance {
     val data = aNode._2.data
     val qid = data.stateMachine
     val priorityNode = data.priority
-    val priority = a.getBigIntValueUncheckedOpt(priorityNode)
     val queueFull = Analysis.getQueueFull(data.queueFull)
 
     for {
+      priority <- a.getBigIntValueOpt(priorityNode)
       symbol <- a.useDefMap(qid.id) match {
         case symbol @ Symbol.StateMachine(_) => Right(symbol)
         case symbol => Left(SemanticError.InvalidSymbol(
