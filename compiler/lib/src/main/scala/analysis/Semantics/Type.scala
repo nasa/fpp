@@ -806,7 +806,9 @@ object Type {
           ty(a, storeSizeType)
         }
       } yield {
-        val dataSize = a.getBigIntValueOpt(t.size) match {
+        // We have run FinalizeTypeDefs, so if t.size is present, then its
+        // value must be convertible to Integer
+        val dataSize = a.getBigIntValueUncheckedOpt(t.size) match {
           case Some(v) => v
           case _ =>
             val defaultStringSizeSymbol =

@@ -40,10 +40,10 @@ For each member _m_,
 
 * The optional expression `[` _e_ `]` specifies the
 *size* of _m_, i.e., the number of elements stored in _m_.
-If present, _e_ must have a
-type that <<Type-Checking_Type-Conversion,is convertible to>> _Integer_,
-and it must evaluate to a value stem:[n > 0] after
-<<Evaluation_Type-Conversion,type conversion>>.
+If present, _e_ must evaluate to a value that is 
+<<Evaluation_Type-Conversion,convertible to>> _Integer_.
+Let _n_ be the value after conversion.
+Then _n_ must lie in the range stem:[[1,2^31)].
 If _e_ is not present, then _m_ represents a single value of type stem:[T_m].
 Otherwise _m_ represents an array of _n_ values of type stem:[T_m].
 

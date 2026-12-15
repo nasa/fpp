@@ -1,5 +1,6 @@
 tests="
 bad_id
+bad_id_inf
 bad_limit_type
 duplicate_id_explicit
 duplicate_id_implicit

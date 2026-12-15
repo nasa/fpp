@@ -20,8 +20,11 @@ _]_
 ==== Semantics
 
 The identifier is the name _N_ of the new type.
-The first expression must evaluate to a compile-time constant numeric value _n_
-whose value is greater than zero.
+The first expression must
+<<Evaluation_Evaluating-Expressions,evaluate to>> a value that is
+<<Evaluation_Type-Conversion,convertible to>> _Integer_.
+Let _n_ be the value after conversion.
+Then _n_ must lie in the range stem:[[1,2^31)].
 _type-name_ names the type _T_ of each array element.
 
 The definition associates the name _N_ with a new type _T'_

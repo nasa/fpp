@@ -1,6 +1,7 @@
 tests="
 async_passive
 bad_opcode
+bad_opcode_inf
 bad_priority
 duplicate_name
 duplicate_name_param_save

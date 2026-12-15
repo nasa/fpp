@@ -1954,8 +1954,11 @@ it.</p>
 <h4 id="Definitions_Array-Definitions_Semantics">5.3.2. Semantics</h4>
 <div class="paragraph">
 <p>The identifier is the name <em>N</em> of the new type.
-The first expression must evaluate to a compile-time constant numeric value <em>n</em>
-whose value is greater than zero.
+The first expression must
+<a href="#Evaluation_Evaluating-Expressions">evaluate to</a> a value that is
+<a href="#Evaluation_Type-Conversion">convertible to</a> <em>Integer</em>.
+Let <em>n</em> be the value after conversion.
+Then <em>n</em> must lie in the range \$[1,2^31)\$.
 <em>type-name</em> names the type <em>T</em> of each array element.</p>
 </div>
 <div class="paragraph">
@@ -4044,10 +4047,10 @@ identifier appearing in the struct type member sequence must be distinct.</p>
 <li>
 <p>The optional expression <code>[</code> <em>e</em> <code>]</code> specifies the
 <strong>size</strong> of <em>m</em>, i.e., the number of elements stored in <em>m</em>.
-If present, <em>e</em> must have a
-type that <a href="#Type-Checking_Type-Conversion">is convertible to</a> <em>Integer</em>,
-and it must evaluate to a value \$n &gt; 0\$ after
-<a href="#Evaluation_Type-Conversion">type conversion</a>.
+If present, <em>e</em> must evaluate to a value that is
+<a href="#Evaluation_Type-Conversion">convertible to</a> <em>Integer</em>.
+Let <em>n</em> be the value after conversion.
+Then <em>n</em> must lie in the range \$[1,2^31)\$.
 If <em>e</em> is not present, then <em>m</em> represents a single value of type \$T_m\$.
 Otherwise <em>m</em> represents an array of <em>n</em> values of type \$T_m\$.</p>
 </li>
@@ -6771,7 +6774,7 @@ If <em>e</em> is present, it must <a href="#Evaluation_Evaluating-Expressions">e
 value that is
 <a href="#Evaluation_Type-Conversion">convertible to</a>
 <a href="#Types_Internal-Types_Integer"><em>Integer</em></a>.
-After conversion, the value <em>n</em> must be nonnegative.
+After conversion, the value must be nonnegative.
 If <em>e</em> is not present, then the default opcode is either zero (for the first
 opcode appearing in a component) or the previous opcode plus one.</p>
 </li>
@@ -7225,7 +7228,7 @@ numeric identifier for the container.
 If <em>e</em> is present, then <em>e</em> must <a href="#Evaluation_Evaluating-Expressions">evaluate
 to</a> a value that is <a href="#Evaluation_Type-Conversion">convertible to</a>
 <a href="#Types_Internal-Types_Integer"><em>Integer</em></a>.
-After conversion, the value <em>n</em> must be nonnegative.
+After conversion, the value must be nonnegative.
 If <em>e</em> is not present, then the
 default identifier is either zero (for the first container appearing in a
 component) or the previous container identifier plus one.</p>
@@ -7346,7 +7349,7 @@ identifier for instances of the event.
 If <em>e</em> is present, then <em>e</em> must <a href="#Evaluation_Evaluating-Expressions">evaluate
 to</a> a value that is <a href="#Evaluation_Type-Conversion">convertible to</a>
 <a href="#Types_Internal-Types_Integer"><em>Integer</em></a>.
-After conversion, the value <em>n</em> must be nonnegative.
+After conversion, the value must be nonnegative.
 If <em>e</em> is not present, then the default identifier is either zero (for the
 first
 event appearing in a component) or the previous event identifier plus one.</p>
@@ -7589,8 +7592,9 @@ It may also serve another purpose (e.g., teardown).</p>
 <div class="ulist">
 <ul>
 <li>
-<p>The expression following the keyword <code>phase</code> must have a
-type that <a href="#Type-Checking_Type-Conversion">is convertible to</a> <em>Integer</em>.
+<p>The expression following the keyword <code>phase</code> must
+Each enumerated constant must <a href="#Evaluation_Evaluating-Expressions">evaluate to</a>
+a value that is <a href="#Evaluation_Type-Conversion">convertible to</a> <code>I32</code>.
 It provides an integer identifier for an initialization phase.</p>
 </li>
 <li>
@@ -8107,7 +8111,7 @@ If <em>e</em> is present, then of <em>e</em> must
 a value that is
 <a href="#Evaluation_Type-Conversion">convertible to</a>
 <a href="#Types_Internal-Types_Integer"><em>Integer</em></a>.
-After conversion, the value <em>n</em> must be nonnegative.
+After conversion, the value must be nonnegative.
 If <em>e</em> is not present, then the
 default identifier is either zero (for the first parameter appearing in a
 component) or the previous parameter identifier plus one.</p>
@@ -8979,7 +8983,7 @@ numeric identifier for the channel.
 If <em>e</em> is present, then <em>e</em> must <a href="#Evaluation_Evaluating-Expressions">evaluate
 to</a> a value that is <a href="#Evaluation_Type-Conversion">convertible to</a>
 <a href="#Types_Internal-Types_Integer"><em>Integer</em></a>.
-After conversion, the value <em>n</em> must be nonnegative.
+After conversion, the value must be nonnegative.
 If <em>e</em> is not present, then the
 default identifier is either zero (for the first channel appearing in a
 component) or the previous channel identifier plus one.</p>
@@ -9233,7 +9237,7 @@ to</a>
 a value that is
 <a href="#Evaluation_Type-Conversion">convertible to</a>
 <a href="#Types_Internal-Types_Integer"><em>Integer</em></a>.
-After conversion, the value <em>n</em> must be nonnegative.
+After conversion, the value <em>n</em> must lie in the range \$[0,2^31)\$.
 If <em>e</em> is not present, then the default identifier is either zero (for the
 first
 packet appearing in a packet group) or the previous packet identifier plus one.</p>
@@ -15166,7 +15170,7 @@ equivalent.</p>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-14 16:30:05 -0800
+Last updated 2026-12-15 15:02:57 -0800
 </div>
 </div>
 <script src="code-prettify/run_prettify.js"></script>

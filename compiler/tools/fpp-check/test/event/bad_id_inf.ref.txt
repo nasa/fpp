@@ -1,0 +1,5 @@
+fpp-check
+[ local path prefix ]/compiler/tools/fpp-check/test/event/bad_id_inf.fpp:3.36
+  event E severity activity low id 1e309 format ""
+                                   ^
+error: cannot convert value Infinity: F64 to type Integer
