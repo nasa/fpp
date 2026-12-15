@@ -393,27 +393,25 @@ case class Analysis(
     }
     yield result
 
+  /** Checks for a nonnegative value */
+  def checkNonnegativeValue(loc:Location, v: BigInt): Result.Result[Unit] =
+    if (v >= 0) then Right(()) else 
+      val msg = "value may not be negative"
+      Left(SemanticError.InvalidIntValue(loc, v, msg))
+
   /** Gets a nonnegative BigInt value from an AST node */
-  def getNonnegativeBigIntValue(id: AstNode.Id): Result.Result[BigInt] = {
-    val v = getBigIntValueUnchecked(id)
-    if (v >= 0) Right(v)
-      else Left(SemanticError.InvalidIntValue(
-        Locations.get(id),
-        v,
-        "value may not be negative"
-      ))
-  }
+  def getNonnegativeBigIntValue(id: AstNode.Id): Result.Result[BigInt] =
+    for {
+      v <- getBigIntValue(id)
+      _ <- checkNonnegativeValue(Locations.get(id), v)
+    }
+    yield v
 
   /** Gets a nonnegative int value from an AST node */
   def getNonnegativeIntValue(id: AstNode.Id): Result.Result[Int] =
     for {
       v <- getIntValue(id)
-      v <- if (v >= 0) Right(v)
-           else Left(SemanticError.InvalidIntValue(
-             Locations.get(id),
-             v,
-             "value may not be negative"
-           ))
+      _ <- checkNonnegativeValue(Locations.get(id), v)
     }
     yield v
 
