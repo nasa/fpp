@@ -30,6 +30,7 @@ format_range_int_not_rational
 format_range_ok
 format_too_many_repls
 invalid_size
+invalid_size_inf
 large_size
 no_default_ok
 string_size_default_ok

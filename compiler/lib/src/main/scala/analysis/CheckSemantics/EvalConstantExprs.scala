@@ -42,11 +42,11 @@ object EvalConstantExprs extends UseAnalyzer {
     def checkForDuplicateValue(
       a: Analysis,
       ids: List[AstNode.Id],
-      values: Map[Value,AstNode.Id]
+      values: Map[BigInt,AstNode.Id]
     ): Result.Result[Unit] = ids match {
       case Nil => Right(())
       case id :: tail => {
-        val v = Analysis.convertValueToTypeUnchecked(a.valueMap(id), Type.Integer)
+        val Value.EnumConstant((_, v), _) = a.valueMap(id).runtimeChecked
         values.get(v) match {
           case None => checkForDuplicateValue(a, tail, values + (v -> id))
           case Some(prevId) => {

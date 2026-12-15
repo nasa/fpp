@@ -51,7 +51,7 @@ If _e_ is present, it must <<Evaluation_Evaluating-Expressions,evaluate to>> a
 value that is
 <<Evaluation_Type-Conversion,convertible to>>
 <<Types_Internal-Types_Integer,_Integer_>>.
-After conversion, the value _n_ must be nonnegative.
+After conversion, the value must be nonnegative.
 If _e_ is not present, then the default opcode is either zero (for the first
 opcode appearing in a component) or the previous opcode plus one.
 

@@ -1,5 +1,6 @@
 tests="
 bad_id
+bad_id_inf
 bad_throttle_interval_extra_member
 bad_throttle_interval_seconds
 bad_throttle_interval_useconds

@@ -1,0 +1,5 @@
+fpp-check
+[ local path prefix ]/compiler/tools/fpp-check/test/array/invalid_size_inf.fpp:1.20
+array A = [1.0e309 * 10] U8 
+                   ^
+error: cannot convert value Infinity: F64 to type Integer
