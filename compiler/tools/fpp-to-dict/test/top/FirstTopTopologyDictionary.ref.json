@@ -651,6 +651,18 @@
       "value" : 256
     }
   ],
+  "componentInstances" : [
+    {
+      "name" : "Module1.myFirstC1",
+      "component" : "Module1.Component1",
+      "baseId" : 768
+    },
+    {
+      "name" : "Module1.myFirstC2",
+      "component" : "Module1.Component2",
+      "baseId" : 1024
+    }
+  ],
   "commands" : [
     {
       "name" : "Module1.myFirstC1.Command1",

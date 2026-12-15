@@ -304,6 +304,13 @@
       "value" : 256
     }
   ],
+  "componentInstances" : [
+    {
+      "name" : "Dep.c",
+      "component" : "Dep.C",
+      "baseId" : 256
+    }
+  ],
   "commands" : [
     {
       "name" : "Dep.c.DoIt",
