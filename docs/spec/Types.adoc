@@ -314,11 +314,11 @@ of _T_ if and only if _T_ is a valid range type.
 
 .... Otherwise the default value is stem:[B + 1].
 
-... Otherwise _T_ has an upper bound _B_. Proceed as follows:
+... Otherwise _T_ has an upper bound _B_, and
 
-.... If B is a valid value of _T_, then the default value is _B_.
+.... If _B_ is a valid value of _T_, then the default value is _B_.
 
-.... Otherwise if _B_ is the smallest value of the base type, then the default 
+.... Otherwise if _B_ is the smallest value of the base type, then the default
      value is _B_.
 
 .... Otherwise the default value is stem:[B - 1].
@@ -328,18 +328,19 @@ Proceed as follows:
 
 ... If zero is a valid value of _T_, then the default value is zero.
 
-... Otherwise if _T_ has a lower bound _B_ and stem:[B >= 0], then
+... Otherwise if _T_ has a lower bound _B_, and _B_ is NaN or stem:[B >= 0],
+then
 
 .... If _B_ is a valid value of _T_, then the default value is _B_.
 
 .... Otherwise if _B_ is NaN or + infinity, then the default value is _B_.
 
-.... Otherwise the default value is the smallest value of the base type that is 
+.... Otherwise the default value is the smallest value of the base type that is
      greater than _B_.
 
-... Otherwise _T_ has an upper bound _B_. Proceed as follows:
+... Otherwise _T_ has an upper bound _B_, and
 
-.... If _B_ a valid value of _T_, then the default value is _B_.
+.... If _B_ is a valid value of _T_, then the default value is _B_.
 
 .... Otherwise if _B_ is NaN or - infinity, then the default value is _B_.
 

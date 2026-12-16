@@ -12943,11 +12943,11 @@ value is <em>B</em>.</p>
 </div>
 </li>
 <li>
-<p>Otherwise <em>T</em> has an upper bound <em>B</em>. Proceed as follows:</p>
+<p>Otherwise <em>T</em> has an upper bound <em>B</em>, and</p>
 <div class="olist upperalpha">
 <ol class="upperalpha" type="A">
 <li>
-<p>If B is a valid value of <em>T</em>, then the default value is <em>B</em>.</p>
+<p>If <em>B</em> is a valid value of <em>T</em>, then the default value is <em>B</em>.</p>
 </li>
 <li>
 <p>Otherwise if <em>B</em> is the smallest value of the base type, then the default
@@ -12971,7 +12971,8 @@ Proceed as follows:</p>
 <p>If zero is a valid value of <em>T</em>, then the default value is zero.</p>
 </li>
 <li>
-<p>Otherwise if <em>T</em> has a lower bound <em>B</em> and \$B &gt;= 0\$, then</p>
+<p>Otherwise if <em>T</em> has a lower bound <em>B</em>, and <em>B</em> is NaN or \$B &gt;= 0\$,
+then</p>
 <div class="olist upperalpha">
 <ol class="upperalpha" type="A">
 <li>
@@ -12988,11 +12989,11 @@ greater than <em>B</em>.</p>
 </div>
 </li>
 <li>
-<p>Otherwise <em>T</em> has an upper bound <em>B</em>. Proceed as follows:</p>
+<p>Otherwise <em>T</em> has an upper bound <em>B</em>, and</p>
 <div class="olist upperalpha">
 <ol class="upperalpha" type="A">
 <li>
-<p>If <em>B</em> a valid value of <em>T</em>, then the default value is <em>B</em>.</p>
+<p>If <em>B</em> is a valid value of <em>T</em>, then the default value is <em>B</em>.</p>
 </li>
 <li>
 <p>Otherwise if <em>B</em> is NaN or - infinity, then the default value is <em>B</em>.</p>
@@ -15170,7 +15171,7 @@ equivalent.</p>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-15 15:02:57 -0800
+Last updated 2026-12-15 17:42:23 -0800
 </div>
 </div>
 <script src="code-prettify/run_prettify.js"></script>

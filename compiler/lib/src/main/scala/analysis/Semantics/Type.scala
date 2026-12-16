@@ -395,7 +395,8 @@ object Type {
   ) extends Type {
 
     /** The default value, computed according to the section Default Values
-     *  in the chapter Types of the spec.
+     *  in the chapter Types of the spec. The default value is the value of
+     *  the range closest to zero.
      *  A bound whose value is not known is treated as no bound. */
     override def getDefaultValue: Option[Value] = {
       val lower = lowerBound.flatMap(boundValue)
@@ -408,10 +409,18 @@ object Type {
             if isValidValue(value(n)) || n == t.maxValue then n else n + 1
           def fromUpper(n: BigInt) =
             if isValidValue(value(n)) || n == t.minValue then n else n - 1
-          number(lower).map(fromLower).
-            orElse(number(upper).map(fromUpper)).
-            map(value).
-            orElse(t.getDefaultValue)
+          val default =
+            // Use zero if it is in the range
+            if isValidValue(value(0)) then BigInt(0)
+            else number(lower).filter(_ >= 0) match {
+              // A lower bound that is not negative is closer to zero
+              case Some(n) => fromLower(n)
+              // Otherwise zero is above the range, and there is an upper bound
+              case None => number(upper).map(fromUpper).getOrElse(
+                throw InternalError(s"range type $this has no default value")
+              )
+            }
+          Some(value(default))
         case t @ Float(kind) =>
           def value(d: Double) = Value.Float(d, kind)
           def number(v: Option[Value]) = v.collect { case Value.Float(d, _) => d }
@@ -430,10 +439,18 @@ object Type {
           def fromUpper(d: Double) =
             if isValidValue(value(d)) || d.isNaN || d.isNegInfinity then d
             else nextDown(d)
-          number(lower).map(fromLower).
-            orElse(number(upper).map(fromUpper)).
-            map(value).
-            orElse(t.getDefaultValue)
+          val default =
+            // Use zero if it is in the range
+            if isValidValue(value(0)) then 0.0
+            else number(lower).filter(d => d.isNaN || d >= 0) match {
+              // A lower bound that is NaN or not negative
+              case Some(d) => fromLower(d)
+              // Otherwise zero is above the range, and there is an upper bound
+              case None => number(upper).map(fromUpper).getOrElse(
+                throw InternalError(s"range type $this has no default value")
+              )
+            }
+          Some(value(default))
         // The base type of a range type is a primitive numeric type
         case _ => baseType.getDefaultValue
       }
