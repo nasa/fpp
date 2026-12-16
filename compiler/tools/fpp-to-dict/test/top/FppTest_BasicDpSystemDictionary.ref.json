@@ -395,6 +395,18 @@
       "value" : 256
     }
   ],
+  "componentInstances" : [
+    {
+      "name" : "FppTest.c1",
+      "component" : "FppTest.DpTestComponent",
+      "baseId" : 5000
+    },
+    {
+      "name" : "FppTest.c2",
+      "component" : "FppTest.DpTestComponent",
+      "baseId" : 5768
+    }
+  ],
   "commands" : [
   ],
   "parameters" : [
