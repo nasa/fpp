@@ -479,16 +479,58 @@ case class ComponentParameters (
   private def writeLoadForParam(param: Param) = {
     val idConstant = paramIdConstantName(param.getName)
     val validityFlag = paramValidityFlagName(param.getName)
-    List.concat(
-      lines(
-        s"""|
-            |_id = _baseId + $idConstant;
-            |_dbValid = this->${outputPortInvokerName(prmGetPort.get)}(0, _id, $paramBufferName);"""
-      ),
-      // Hold the lock only across the flag/store mutation; notify unlocked.
-      withParamLock(writeLoadBodyForParam(param)),
-      lines(s"this->parameterLoaded($idConstant, this->$validityFlag);")
+    val readFromDb = lines(
+      s"""|
+          |_id = _baseId + $idConstant;
+          |_dbValid = this->${outputPortInvokerName(prmGetPort.get)}(0, _id, $paramBufferName);"""
     )
+    val notify = lines(s"this->parameterLoaded($idConstant, this->$validityFlag);")
+    if param.isExternal then
+      // External params are held in the delegate store, not a local member, so
+      // there is nothing local to diff. Notify unconditionally.
+      List.concat(
+        readFromDb,
+        // Hold the lock only across the flag/store mutation; notify unlocked.
+        withParamLock(writeLoadBodyForParam(param)),
+        notify
+      )
+    else {
+      // Internal param: notify only when the value or validity actually changes
+      // (or on the first load, when the flag is still UNINIT). A global reload
+      // -- e.g. RELOAD_PARAMETERS after an unrelated prmDb file load -- would
+      // otherwise re-invoke parameterUpdated for every param and disturb
+      // stateful components (filters, estimators) that rebuild on any update.
+      val varName = paramVariableName(param.getName)
+      val paramType = writeParamType(param.paramType, "Fw::ParamString")
+      // Scope the per-param locals in their own block so names do not collide
+      // across the params emitted into loadParameters().
+      wrapInBlock(
+        List.concat(
+          readFromDb,
+          lines(
+            s"""|$paramType _prevVal{};
+                |Fw::ParamValid _prevValid{};
+                |bool _changed = false;"""
+          ),
+          withParamLock(
+            List.concat(
+              lines(
+                s"""|_prevVal = this->$varName;
+                    |_prevValid = this->$validityFlag;"""
+              ),
+              writeLoadBodyForParam(param),
+              lines(
+                s"""|_changed =
+                    |  (_prevValid == Fw::ParamValid::UNINIT) ||
+                    |  (this->$validityFlag != _prevValid) ||
+                    |  (this->$varName != _prevVal);"""
+              )
+            )
+          ),
+          wrapInIf("_changed", notify)
+        )
+      )
+    }
   }
 
   private def writeLoadBodyForParam(param: Param) = {
