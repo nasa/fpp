@@ -1,11 +1,17 @@
 tests="
 add_error
+add_integer_too_large_error
 array_empty
 array_error
 array_ok
+div_by_negative_zero_float
 div_by_zero
+div_by_zero_float
+div_small_float_ok
 dot_bad_expr
+float_large_integer_ok
 literal_ok
+mul_integer_too_large_error
 neg_error
 neg_ok
 paren_ok

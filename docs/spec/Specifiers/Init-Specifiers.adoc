@@ -13,8 +13,9 @@ It may also serve another purpose (e.g., teardown).
 
 ==== Semantics
 
-* The expression following the keyword `phase` must have
-a <<Types_Internal-Types_Numeric-Types,numeric type>>.
+* The expression following the keyword `phase` must 
+Each enumerated constant must <<Evaluation_Evaluating-Expressions,evaluate to>>
+a value that is <<Evaluation_Type-Conversion,convertible to>> `I32`.
 It provides an integer identifier for an initialization phase.
 
 * Each component instance may have at most one init specifier

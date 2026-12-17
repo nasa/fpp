@@ -2,4 +2,4 @@ fpp-check
 [ local path prefix ]/compiler/tools/fpp-check/test/type/string_size_too_large.fpp:3.27
 array A = [3] string size 0x80000000
                           ^
-error: invalid string size 2147483648
+error: cannot convert value 2147483648 to type U16

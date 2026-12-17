@@ -1,0 +1,5 @@
+fpp-check
+[ local path prefix ]/compiler/tools/fpp-check/test/enum/bad_constant_out_of_range.fpp:1.19
+enum E : U8 { X = 256 }
+                  ^
+error: cannot convert value 256 to type U8

@@ -1,0 +1,5 @@
+fpp-check
+[ local path prefix ]/compiler/tools/fpp-check/test/param/bad_default_out_of_range.fpp:3.23
+  param P: U8 default 256
+                      ^
+error: cannot convert value 256 to type U8

@@ -1,0 +1,5 @@
+fpp-check
+[ local path prefix ]/compiler/tools/fpp-check/test/tlm_channel/bad_id_inf.fpp:3.23
+  telemetry T: U32 id 1e309
+                      ^
+error: cannot convert value Infinity: F64 to type Integer

@@ -114,6 +114,7 @@ object Type {
       case PrimitiveInt.Signed => (BigInt(1) << (bitWidth - 1)) - 1
       case PrimitiveInt.Unsigned => (BigInt(1) << bitWidth) - 1
     }
+    def isValidValue(v: BigInt) = v >= minValue && v <= maxValue
   }
 
   object PrimitiveInt {
@@ -216,6 +217,7 @@ object Type {
     override def isCanonical = false
     override def isDisplayable = getUnderlyingType.isDisplayable
     override def getUnderlyingType = aliasType.getUnderlyingType
+    override def isConvertibleToNumeric = getUnderlyingType.isConvertibleToNumeric
   }
 
   /** A named array type */
@@ -648,7 +650,9 @@ object Type {
           ty(a, storeSizeType)
         }
       } yield {
-        val dataSize = a.getBigIntValueOpt(t.size) match {
+        // We have run FinalizeTypeDefs, so if t.size is present, then its
+        // value must be convertible to Integer
+        val dataSize = a.getBigIntValueUncheckedOpt(t.size) match {
           case Some(v) => v
           case _ =>
             val defaultStringSizeSymbol =

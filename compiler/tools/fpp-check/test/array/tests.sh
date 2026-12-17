@@ -1,6 +1,8 @@
 tests="
 default_error
+default_float_overflow_error
 default_ok
+default_out_of_range_error
 default_shadowed_error
 default_shadowed_ok
 dictionary_not_displayable
@@ -22,6 +24,7 @@ format_ok
 format_precision_too_large
 format_too_many_repls
 invalid_size
+invalid_size_inf
 large_size
 no_default_ok
 string_size_default_ok

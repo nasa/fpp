@@ -46,26 +46,40 @@ object Event {
         else Right(())
       }
       def getEveryIntervalValue(every: AstNode[Ast.Expr]) = {
-        val loc = Locations.get(every.id)
-        val Value.AnonStruct(intervalValue) = Analysis.convertValueToType(a.valueMap(every.id), Type.AnonStruct(
-          Map(
-            ("seconds", Type.U32),
-            ("useconds", Type.U32),
-          )
-        )).runtimeChecked
+        val id = every.id
+        val loc = Locations.get(id)
         def getMember(member: String, maxValue: BigInt) = {
-          val Value.PrimitiveInt(v, Type.PrimitiveInt.U32) = Analysis.convertValueToType(
-            intervalValue.get(member).get,
-            Type.U32
-          ).runtimeChecked
-
-          if v < 0 || v > maxValue
-          then Left(
-            SemanticError.InvalidIntValue(
-              loc, v, s"$member must be in the range [0, $maxValue]"
+          def getAnonStructValue =
+            val v = a.valueMap(id)
+            val members = Map(
+              ("seconds", Type.U32),
+              ("useconds", Type.U32)
             )
-          )
-          else Right(v.longValue)
+            val t = Type.AnonStruct(members)
+            Analysis.convertValueToType(loc, v -> t)
+          def getIntervalValue(asv: Value) =
+            val Value.AnonStruct(intervalValue) = asv.runtimeChecked
+            val v = intervalValue(member)
+            Analysis.convertValueToType(loc, v -> Type.U32)
+          def getPrimitiveIntValue(v: Value) =
+            val Value.PrimitiveInt(piv, Type.PrimitiveInt.U32) = v.runtimeChecked
+            piv
+          // TODO: Remove this once we have the range checking in place
+          def checkRange(v: BigInt) =
+            if v < 0 || v > maxValue
+            then Left(
+              SemanticError.InvalidIntValue(
+                loc, v, s"$member must be in the range [0, $maxValue]"
+              )
+            )
+            else Right(v.longValue)
+          for {
+            v <- getAnonStructValue
+            v <- getIntervalValue(v)
+            v <- Right(getPrimitiveIntValue(v))
+            v <- checkRange(v)
+          }
+          yield v
         }
         for {
           seconds <- getMember("seconds", UInt.MaxValue)

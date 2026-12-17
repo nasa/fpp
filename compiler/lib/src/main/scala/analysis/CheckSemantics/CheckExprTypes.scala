@@ -68,19 +68,6 @@ object CheckExprTypes extends UseAnalyzer {
     else Right(a)
   }
 
-  override def defAliasTypeAnnotatedNode(a: Analysis, aNode: Ast.Annotated[AstNode[Ast.DefAliasType]]) = {
-    val (_, node,_) = aNode
-    if (!a.typeMap.contains(node.id)) {
-      val data = node.data
-      for (a <- super.defAliasTypeAnnotatedNode(a, aNode))
-        yield {
-          val t = a.typeMap(data.typeName.id)
-          a.assignType(node -> t)
-        }
-    }
-    else Right(a)
-  }
-
   override def defEnumAnnotatedNode(a: Analysis, aNode: Ast.Annotated[AstNode[Ast.DefEnum]]) = {
     val (_, node, _) = aNode
     val data = node.data
@@ -508,7 +495,7 @@ object CheckExprTypes extends UseAnalyzer {
     }
 
   private def convertToNumeric(loc: Location, t: Type): Result.Result[Type] = {
-    if (t.isNumeric) Right(t)
+    if (t.getUnderlyingType.isFloat) Right(t)
     else if (t.isConvertibleTo(Type.Integer)) Right(Type.Integer)
     else {
       val error = SemanticError.InvalidType(loc, s"cannot convert $t to a numeric type")

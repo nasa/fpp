@@ -40,7 +40,7 @@ object ValueCppWriter {
       TypeCppWriter.getName(s, v.getType) ++ "::" ++ v.value._1.toString
 
     override def float(s: CppWriterState, v: Value.Float) = {
-      val s = v.value.toString
+      val s = v.decimalString
       v.kind match {
         case Type.Float.F32 => s"${s}f"
         case Type.Float.F64 => s

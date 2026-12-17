@@ -178,96 +178,6 @@ case class Analysis(
     Analysis.commonType(t1, t2, errorLoc)
   }
 
-  /** Add two noes */
-  def add(id1: AstNode.Id, id2: AstNode.Id): Value = {
-    val v1 = valueMap(id1)
-    val v2 = valueMap(id2)
-    v1 + v2 match {
-      case Some(v) => v
-      case None => throw InternalError("addition failed")
-    }
-  }
-
-  /** Subtract one node from another */
-  def sub(id1: AstNode.Id, id2: AstNode.Id): Value = {
-    val v1 = valueMap(id1)
-    val v2 = valueMap(id2)
-    v1 - v2 match {
-      case Some(v) => v
-      case None => throw InternalError("subtraction failed")
-    }
-  }
-
-  /** Multiply two nodes */
-  def mul(id1: AstNode.Id, id2: AstNode.Id): Value = {
-    val v1 = valueMap(id1)
-    val v2 = valueMap(id2)
-    v1 * v2 match {
-      case Some(v) => v
-      case None => throw InternalError("multiplication failed")
-    }
-  }
-
-  /** Divide one node by another */
-  def div(id1: AstNode.Id, id2: AstNode.Id): Result.Result[Value] = {
-    val v1 = valueMap(id1)
-    val v2 = valueMap(id2)
-    if (v2.isZero) {
-      val loc = Locations.get(id2)
-      Left(SemanticError.DivisionByZero(loc))
-    }
-    else {
-      v1 / v2 match {
-        case Some(v) => Right(v)
-        case None => throw InternalError("division failed")
-      }
-    }
-  }
-
-  /** Left shift an integer value */
-  def lshift(id1: AstNode.Id, id2: AstNode.Id): Result.Result[Value] =
-    shift(id1, id2, _ << _, "left shift")
-
-  /** Right shift an integer value */
-  def rshift(id1: AstNode.Id, id2: AstNode.Id): Result.Result[Value] =
-    shift(id1, id2, _ >> _, "right shift")
-
-  /** Helper method to shift v1 by v2, checking that v2 is a valid shift amount */
-  private def shift(
-    id1: AstNode.Id,
-    id2: AstNode.Id,
-    op: (Value, Value) => Option[Value],
-    opName: String
-  ): Result.Result[Value] = {
-    val v1 = valueMap(id1)
-    val v2 = valueMap(id2)
-
-    val shiftAmount = v2 match {
-      case Value.PrimitiveInt(v, _) => v
-      case Value.Integer(v) => v
-      case Value.EnumConstant((_, v), _) => v
-      case _ => throw InternalError(s"$opName: shift amount is not an integer")
-    }
-
-    if (shiftAmount < 0 || shiftAmount > 255) {
-      val loc = Locations.get(id2)
-      Left(SemanticError.InvalidShiftAmount(loc))
-    }
-    else op(v1, v2) match {
-      case Some(v) => Right(v)
-      case None => throw InternalError(s"$opName failed")
-    }
-  }
-
-  /** Negate a value */
-  def neg(id: AstNode.Id): Value = {
-    val v = valueMap(id)
-    -v match {
-        case Some(v) => v
-        case None => throw InternalError("negation failed")
-      }
-    }
-
   /** Gets a component from the component map */
   def getComponent(id: AstNode.Id): Result.Result[Component] =
     this.useDefMap(id) match {
@@ -447,58 +357,73 @@ case class Analysis(
     for (ts <- getTopologySymbol(id))
       yield this.dictionaryMap(ts)
 
-  /** Gets a BigInt value from an AST node */
-  def getBigIntValue(id: AstNode.Id): BigInt = {
-    val Value.Integer(v) = Analysis.convertValueToType(
-      valueMap(id),
-      Type.Integer
-    ).runtimeChecked
-    v
+  /** Gets a BigInt value from an AST node without checking the conversion */
+  def getBigIntValueUnchecked(id: AstNode.Id): BigInt = {
+    val v1 = valueMap(id)
+    val v2 = v1.convertToType(Type.Integer).getOrElse(
+      throw InternalError(s"cannot convert value $v1 to type Integer")
+    )
+    val Value.Integer(v3) = v2.runtimeChecked
+    v3
   }
+
+  /** Gets a BigInt value from an AST */
+  def getBigIntValue(id: AstNode.Id): Result.Result[BigInt] =
+    val loc = Locations.get(id)
+    val v = valueMap(id)
+    for (iv <- Analysis.convertValueToType(loc, v -> Type.Integer))
+    yield
+      val Value.Integer(biv) = iv.runtimeChecked
+      biv
 
   /** Gets the implied uses for an AST node */
   def getImpliedUses(kind: ImpliedUse.Kind, id: AstNode.Id): Set[ImpliedUse] =
     impliedUseMap.get(id).getOrElse(Map()).get(kind).getOrElse(Set())
 
   /** Gets an int value from an AST node */
-  def getIntValue(id: AstNode.Id): Result.Result[Int] = {
-    val v = getBigIntValue(id)
-    if (v >= Int.MinValue && v <= Int.MaxValue) {
-      Right(v.intValue)
+  def getIntValue(id: AstNode.Id): Result.Result[Int] =
+    for {
+      v <- getBigIntValue(id)
+      result <- {
+        if v >= Int.MinValue && v <= Int.MaxValue
+        then Right(v.intValue)
+        else
+          val loc = Locations.get(id)
+          Left(SemanticError.InvalidIntValue(loc, v, "value out of range"))
+      }
     }
-    else {
-      val loc = Locations.get(id)
-      Left(SemanticError.InvalidIntValue(loc, v, "value out of range"))
-    }
-  }
+    yield result
+
+  /** Checks for a nonnegative value */
+  def checkNonnegativeValue(loc:Location, v: BigInt): Result.Result[Unit] =
+    if (v >= 0) then Right(()) else 
+      val msg = "value may not be negative"
+      Left(SemanticError.InvalidIntValue(loc, v, msg))
 
   /** Gets a nonnegative BigInt value from an AST node */
-  def getNonnegativeBigIntValue(id: AstNode.Id): Result.Result[BigInt] = {
-    val v = getBigIntValue(id)
-    if (v >= 0) Right(v)
-      else Left(SemanticError.InvalidIntValue(
-        Locations.get(id),
-        v,
-        "value may not be negative"
-      ))
-  }
+  def getNonnegativeBigIntValue(id: AstNode.Id): Result.Result[BigInt] =
+    for {
+      v <- getBigIntValue(id)
+      _ <- checkNonnegativeValue(Locations.get(id), v)
+    }
+    yield v
 
   /** Gets a nonnegative int value from an AST node */
   def getNonnegativeIntValue(id: AstNode.Id): Result.Result[Int] =
     for {
       v <- getIntValue(id)
-      v <- if (v >= 0) Right(v)
-           else Left(SemanticError.InvalidIntValue(
-             Locations.get(id),
-             v,
-             "value may not be negative"
-           ))
+      _ <- checkNonnegativeValue(Locations.get(id), v)
     }
     yield v
 
   /** Gets an optional BigInt value from an AST node */
-  def getBigIntValueOpt[T](nodeOpt: Option[AstNode[T]]): Option[BigInt] =
-    nodeOpt.map((node: AstNode[T]) => getBigIntValue(node.id))
+  def getBigIntValueOpt[T](nodeOpt: Option[AstNode[T]]):
+    Result.Result[Option[BigInt]] =
+    Result.mapOpt(nodeOpt, (node: AstNode[T]) => getBigIntValue(node.id))
+
+  /** Gets an optional BigInt value from an AST node without checking the conversion */
+  def getBigIntValueUncheckedOpt[T](nodeOpt: Option[AstNode[T]]): Option[BigInt] =
+    nodeOpt.map((node: AstNode[T]) => getBigIntValueUnchecked(node.id))
 
   /** Gets an optional int value from an AST node */
   def getIntValueOpt[T](nodeOpt: Option[AstNode[T]]): Result.Result[Option[Int]] =
@@ -744,10 +669,11 @@ object Analysis {
   }
 
   /** Convert a value to a type */
-  def convertValueToType(v: Value, t: Type): Value =
+  def convertValueToType(loc: Location, pair: (Value, Type)): Result.Result[Value] =
+    val (v -> t) = pair
     v.convertToType(t) match {
-      case Some(v) => v
-      case None => throw InternalError(s"cannot convert value $v to type $t")
+      case Some(v) => Right(v)
+      case None => Left(SemanticError.TypeMismatch(loc, s"cannot convert value $v to type $t"))
     }
 
   /** Gets the number of ref params in a formal param list */

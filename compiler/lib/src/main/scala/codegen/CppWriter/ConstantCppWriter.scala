@@ -57,7 +57,7 @@ object ConstantCppWriter extends CppWriterUtils {
         case Value.Boolean(b) => writeBooleanConstant(name, b.toString)
         case Value.EnumConstant(e, _) => writeIntConstant(name, e._2.toString)
         case Value.Integer(i) => writeIntConstant(name, i.toString)
-        case Value.Float(f, _) => writeFloatConstant(name, f.toString)
+        case f : Value.Float => writeFloatConstant(name, f.decimalString)
         case Value.String(s) => writeStringConstant(name, s)
         case Value.PrimitiveInt(i, _) => writeIntConstant(name, i.toString)
         case _ => (Nil, Nil)

@@ -1,0 +1,5 @@
+fpp-check
+[ local path prefix ]/compiler/tools/fpp-check/test/template/struct_parameter_nested_default_out_of_range.fpp:6.19
+expand M(constant { inner = { a = 256 } })
+                  ^
+error: cannot convert value { inner = { a = 256 } } to type struct S

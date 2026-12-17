@@ -1,0 +1,5 @@
+fpp-check
+[ local path prefix ]/compiler/tools/fpp-check/test/state_machine/types/struct_default_out_of_range_error.fpp:2.30
+  struct S { x: U8 } default { x = 256 }
+                             ^
+error: cannot convert value { x = 256 } to type struct S

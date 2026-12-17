@@ -1,0 +1,5 @@
+fpp-check
+[ local path prefix ]/compiler/tools/fpp-check/test/type/alias_type_size_expr_error.fpp:3.28
+type T = string size "abc" + 1
+                           ^
+error: cannot compute common type of string and Integer

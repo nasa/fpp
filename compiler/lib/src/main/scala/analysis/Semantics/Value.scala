@@ -122,33 +122,30 @@ object Value {
   {
 
     override private[analysis] def binop(op: Binop)(v: Value) = v match {
-      case PrimitiveInt(value1, kind1) => {
-        val result1 = op.intOp(value, value1)
-        val result2 = if (kind1 == kind) PrimitiveInt(result1, kind) else Integer(result1)
-        Some(result2)
-      }
+      case PrimitiveInt(value1, _) => Some(Integer(op.intOp(value, value1)))
       case Integer(value1) => Some(Integer(op.intOp(value, value1)))
       case Float(value1, kind1) => {
-        val result = op.doubleOp(value.toFloat, value1)
-        Some(Float(result.toFloat, Type.Float.F64))
+        val result = op.doubleOp(value.toDouble, value1)
+        Some(Float(result, Type.Float.F64))
       }
       case enumConstant : EnumConstant =>
-        binop(op)(enumConstant.convertToRepType)
+        binop(op)(enumConstant.convertToInteger)
       case _ => None
     }
 
     override private[analysis] def intShiftOp(op: Binop.intShiftOp)(v: Value) = v match {
-      case PrimitiveInt(value1, kind1) => Some(PrimitiveInt(op(value, value1.toInt), kind))
+      case PrimitiveInt(value1, _) => Some(Integer(op(value, value1.toInt)))
       case Integer(value1) => Some(Integer(op(value, value1.toInt)))
-      case enumConstant: EnumConstant => intShiftOp(op)(enumConstant.convertToRepType)
+      case enumConstant: EnumConstant => intShiftOp(op)(enumConstant.convertToInteger)
       case _ => None
     }
 
     override def convertToDistinctType(t: Type) =
       t.getUnderlyingType match {
-        case Type.PrimitiveInt(kind1) => Some(PrimitiveInt(value, kind1))
+        // Proceed as if the value had type Integer
+        case _ : Type.PrimitiveInt | _ : Type.Float =>
+          Integer(value).convertToDistinctType(t)
         case Type.Integer => Some(Integer(value))
-        case Type.Float(kind1) => Some(Float(value.doubleValue, kind1))
         case _ => promoteToAggregate(t)
       }
 
@@ -177,45 +174,51 @@ object Value {
       PrimitiveInt(v, kind)
     }
 
-    override def unary_- = Some(PrimitiveInt(-value, kind))
+    override def unary_- = Some(Integer(-value))
 
   }
 
   /** Integer values */
   case class Integer(value: BigInt) extends Value {
     
-    def fitsInU64Width: scala.Boolean = {
-      val u64Bound = BigInt(1) << 64
-      (value >= - (u64Bound / 2) && value < u64Bound)
-    }
-
     override private[analysis] def binop(op: Binop)(v: Value) = v match {
-      case PrimitiveInt(value1, kind1) => {
-        val result = op.intOp(value, value1)
-        Some(Integer(result))
-      }
+      case PrimitiveInt(value1, _) => Some(Integer(op.intOp(value, value1)))
       case Integer(value1) => Some(Integer(op.intOp(value, value1)))
-      case Float(value1, kind1) => {
-        val result = op.doubleOp(value.toFloat, value1)
-        Some(Float(result.toFloat, Type.Float.F64))
-      }
+      case Float(value1, kind1) =>
+        val value0 = value.toDouble
+        if value0.isFinite
+        then
+          val result = op.doubleOp(value0, value1)
+          Some(Float(result, Type.Float.F64))
+        else None
       case enumConstant : EnumConstant =>
-        binop(op)(enumConstant.convertToRepType)
+        binop(op)(enumConstant.convertToInteger)
       case _ => None
     }
 
     override private[analysis] def intShiftOp(op: Binop.intShiftOp)(v: Value) = v match {
       case PrimitiveInt(value1, kind1) => Some(Integer(op(value, value1.toInt)))
       case Integer(value1) => Some(Integer(op(value, value1.toInt)))
-      case enumConstant: EnumConstant => intShiftOp(op)(enumConstant.convertToRepType)
+      case enumConstant: EnumConstant => intShiftOp(op)(enumConstant.convertToInteger)
       case _ => None
     }
 
     override def convertToDistinctType(t: Type) =
       t.getUnderlyingType match {
-        case Type.PrimitiveInt(kind1) => Some(PrimitiveInt(value, kind1))
+        case t1 @ Type.PrimitiveInt(kind1) =>
+          if t1.isValidValue(value)
+          then Some(PrimitiveInt(value, kind1))
+          else None
         case Type.Integer => Some(Integer(value))
-        case Type.Float(kind1) => Some(Float(value.doubleValue, kind1))
+        case Type.Float(kind1) =>
+          // Round the exact integer value once, to nearest even.
+          // Do not go through Double for F32: that rounds twice.
+          val floatValue = kind1 match {
+            case Type.Float.F32 => value.floatValue.toDouble
+            case Type.Float.F64 => value.doubleValue
+          }
+          // The conversion is an error if the result is not finite
+          Some(Float(floatValue, kind1)).filter(_.isFinite)
         case _ => promoteToAggregate(t)
       }
 
@@ -233,33 +236,60 @@ object Value {
   case class Float(value: Double, kind: Type.Float.Kind) extends Value {
 
     override private[analysis] def binop(op: Binop)(v: Value) = v match {
-      case PrimitiveInt(value1, kind1) => {
+      case PrimitiveInt(value1, _) => {
         val result = op.doubleOp(value, value1.toDouble)
-        Some(Float(result.toFloat, Type.Float.F64))
+        Some(Float(result, Type.Float.F64))
       }
       case Integer(value1) => {
-        val result = op.doubleOp(value, value1.toDouble)
-        Some(Float(result.toDouble, Type.Float.F64))
+        val value2 = value1.toDouble
+        if (value2.isFinite)
+        then
+          val result = op.doubleOp(value, value2)
+          Some(Float(result, Type.Float.F64))
+        else None
       }
-      case Float(value1, kind1) => {
-        val result1 = op.doubleOp(value, value1)
-        val result2 = 
-          if (kind1 == kind) Float(result1, kind) 
-          else Float(result1, Type.Float.F64)
-        Some(result2)
-      }
+      case Float(value1, _) =>
+        Some(Float(op.doubleOp(value, value1), Type.Float.F64))
       case enumConstant : EnumConstant =>
-        binop(op)(enumConstant.convertToRepType)
+        binop(op)(enumConstant.convertToInteger)
       case _ => None
     }
 
-    override def isZero = (Math.abs(value) < Float.EPSILON)
+    // Exact comparison, as in IEEE 754: true for both +0.0 and -0.0
+    override def isZero = (value == 0.0)
+
+    def isFinite = java.lang.Double.isFinite(value)
+
+    /** The shortest decimal string that identifies the value at its kind.
+     *  An F32 value is stored in a Double, so printing the Double would show
+     *  digits that are not significant at F32, e.g., 0.10000000149011612
+     *  instead of 0.1. */
+    def decimalString: java.lang.String = kind match {
+      case Type.Float.F32 => value.toFloat.toString
+      case Type.Float.F64 => value.toString
+    }
+
+    /** The integer part of the value (truncation toward zero).
+     *  Defined only if the value is finite. */
+    private def integerPart: Option[BigInt] =
+      if isFinite
+      then Some(BigDecimal.exact(value).toBigInt)
+      else None
 
     override def convertToDistinctType(t: Type) =
       t.getUnderlyingType match {
-        case Type.PrimitiveInt(kind1) => Some(PrimitiveInt(value.intValue, kind1))
-        case Type.Integer => Some(Integer(value.intValue))
-        case Type.Float(kind1) => Some(Float(value, kind1))
+        // Truncate first, then check that the result fits in the target type
+        case t1 @ Type.PrimitiveInt(kind1) =>
+          integerPart.filter(t1.isValidValue).map(PrimitiveInt(_, kind1))
+        case Type.Integer =>
+          integerPart.map(Integer(_))
+        case Type.Float(Type.Float.F64) =>
+          Some(Float(value, Type.Float.F64))
+        case Type.Float(Type.Float.F32) =>
+          val floatValue = Float(value.toFloat, Type.Float.F32)
+          if !isFinite || floatValue.isFinite
+          then Some(floatValue)
+          else None
         case _ => promoteToAggregate(t)
       }
     override def getType = Type.Float(kind)
@@ -271,14 +301,7 @@ object Value {
       case Type.Float.F64 => this
     }
 
-    override def unary_- = Some(Float(-value, kind))
-
-  }
-
-  object Float {
-
-    /** Epsilon for nearness to zero */
-    val EPSILON = 0.0000001
+    override def unary_- = Some(Float(-value, Type.Float.F64))
 
   }
 
@@ -414,12 +437,16 @@ object Value {
   /** Enum constant values */
   case class EnumConstant(value: (Name.Unqualified, BigInt), t: Type.Enum) extends Value {
 
-    override private[analysis] def binop(op: Binop)(v: Value) = convertToRepType.binop(op)(v)
+    override private[analysis] def binop(op: Binop)(v: Value) = convertToInteger.binop(op)(v)
 
-    override private[analysis] def intShiftOp(op: Binop.intShiftOp)(v: Value) = convertToRepType.intShiftOp(op)(v)
+    override private[analysis] def intShiftOp(op: Binop.intShiftOp)(v: Value) =
+      convertToInteger.intShiftOp(op)(v)
 
     /** Convert the enum to the representation type */
     def convertToRepType: PrimitiveInt = PrimitiveInt(value._2, t.repType.kind)
+
+    /** Convert the enum to Integer */
+    def convertToInteger: Integer = Integer(value._2)
 
     override def convertToDistinctType(t: Type) =
       convertToRepType.convertToDistinctType(t.getUnderlyingType) match {
@@ -433,7 +460,7 @@ object Value {
 
     override def toString = value.toString ++ ": " ++ t.node._2.data.name
 
-    override def unary_- = - convertToRepType
+    override def unary_- = - convertToInteger
 
   }
 
