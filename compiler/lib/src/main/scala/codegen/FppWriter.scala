@@ -161,6 +161,20 @@ class FppWriter(a: Analysis = Analysis()) extends AstVisitor with LineUtils {
       joinOpt (data.format) (" format ") (applyToData(string))
   }
 
+  override def defVectorAnnotatedNode(
+    in: In,
+    aNode: Ast.Annotated[AstNode[Ast.DefVector]]
+  ) = {
+    val (_, node, _) = aNode
+    val data = node.data
+    lines(prefixWithDictionary(s"vector ${ident(data.name)} = [", data.isDictionaryDef)).
+      join ("") (exprNode(data.size)).
+      joinOpt (data.lengthRepType) (": ") (typeNameNode).
+      join ("] ") (typeNameNode(data.eltType)).
+      joinOpt (data.default) (" default ") (exprNode).
+      joinOpt (data.format) (" format ") (applyToData(string))
+  }
+
   override def defChoiceAnnotatedNode(
     in: In,
     aNode: Ast.Annotated[AstNode[Ast.DefChoice]]

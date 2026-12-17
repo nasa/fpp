@@ -59,6 +59,23 @@ object AstWriter extends AstVisitor with LineUtils {
     ).map(indentIn)
   }
 
+  override def defVectorAnnotatedNode(
+    in: In,
+    aNode: Ast.Annotated[AstNode[Ast.DefVector]]
+  ) = {
+    val (_, node, _) = aNode
+    val data = node.data
+    prefixWithDictionary("def vector", data.isDictionaryDef) ++
+    List.concat(
+      ident(data.name),
+      addPrefix("size", exprNode) (data.size),
+      linesOpt(addPrefix("length representation type", typeNameNode), data.lengthRepType),
+      typeNameNode(data.eltType),
+      linesOpt(addPrefix("default", exprNode), data.default),
+      linesOpt(addPrefix("format", applyToData(string)), data.format)
+    ).map(indentIn)
+  }
+
   override def defChoiceAnnotatedNode(
     in: In,
     aNode: Ast.Annotated[AstNode[Ast.DefChoice]]

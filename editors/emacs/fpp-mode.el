@@ -36,7 +36,7 @@
 (defconst fpp-mode-definition-keywords
   '("type" "array" "component" "instance" "constant" "deployment"
     "enum" "machine" "module" "omit" "packet" "packets"
-    "port" "state" "struct" "system" "template" "topology")
+    "port" "state" "struct" "system" "template" "topology" "vector")
   "FPP keywords for definitions.")
 
 (defconst fpp-mode-keywords

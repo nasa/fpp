@@ -111,6 +111,7 @@ syn keyword fppKeyword true
 syn keyword fppKeyword type
 syn keyword fppKeyword unmatched
 syn keyword fppKeyword update
+syn keyword fppKeyword vector
 syn keyword fppKeyword warning
 syn keyword fppKeyword with
 syn keyword fppKeyword yellow

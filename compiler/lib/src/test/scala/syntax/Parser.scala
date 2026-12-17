@@ -81,6 +81,48 @@ class ParserSpec extends AnyWordSpec {
     )
   }
 
+  "def vector OK" should {
+    parseAllOK(
+      Parser.defVector,
+      List(
+        "vector v = [10] U32",
+        "vector v = [10] U32 default [ 1, 2 ]",
+        "vector v = [10] U32 default [ 1, 2 ] format \"{} counts\"",
+        "vector v = [10: U16] U32",
+        "vector v = [10: a.b.C] U32",
+        "vector v = [10: U16] U32 default 1 format \"{} counts\"",
+        "vector v = [3: U32] string size 80",
+        "vector v = [3] string size 80",
+        "vector v = [a + 1] U32",
+        "dictionary vector v = [10: U8] U32"
+      )
+    )
+  }
+
+  "def vector error" should {
+    parseAllError(
+      Parser.defVector,
+      List(
+        // Missing the brackets
+        "vector v = U32",
+        // Missing the size expression
+        "vector v = [] U32",
+        "vector v = [: U16] U32",
+        // Missing the length representation type
+        "vector v = [10:] U32",
+        // Missing the closing bracket
+        "vector v = [10 U32",
+        "vector v = [10: U16 U32",
+        // Missing the element type
+        "vector v = [10]",
+        "vector v = [10: U16]",
+        // Size after the element type
+        "vector v = [] U32 size 10",
+        "vector v = [] U32 size 10: U16"
+      )
+    )
+  }
+
   "def component OK" should {
     parseAllOK(
       Parser.defComponent,
