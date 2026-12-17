@@ -340,46 +340,85 @@ class TypeSpec extends AnyWordSpec {
 
     "compute default values" should {
       val cases: List[(Range, Value)] = List(
-        // Integer: lower bound, then upper bound, then zero
-        (u8Incl, u8(2)),
-        (u8Excl, u8(3)),
-        (range(U8, none, incl(u8(10))), u8(10)),
-        (range(U8, none, excl(u8(10))), u8(9)),
+        // Integer: zero, if it is in the range
         (range(U8, none, none), u8(0)),
         (range(U8, unknown, unknown), u8(0)),
+        (range(U8, none, incl(u8(10))), u8(0)),
+        (range(U8, none, excl(u8(10))), u8(0)),
+        (range(I8, incl(i8(-10)), incl(i8(10))), i8(0)),
+        (range(I8, excl(i8(-1)), excl(i8(1))), i8(0)),
+        // Integer: otherwise a lower bound that is not negative
+        (u8Incl, u8(2)),
+        (u8Excl, u8(3)),
+        (range(U8, excl(u8(0)), none), u8(1)),
+        (range(I8, excl(i8(0)), incl(i8(5))), i8(1)),
+        // Integer: otherwise the upper bound, since zero is above the range
+        (range(I8, none, incl(i8(-10))), i8(-10)),
         (range(I8, none, excl(i8(-10))), i8(-11)),
+        (range(I8, incl(i8(-5)), incl(i8(-1))), i8(-1)),
+        (range(I8, incl(i8(-5)), excl(i8(-1))), i8(-2)),
+        (range(I8, none, excl(i8(0))), i8(-1)),
         // An exclusive bound at the end of the base type stays in the base type
         (range(U8, excl(u8(255)), none), u8(255)),
         (range(U8, none, excl(u8(0))), u8(0)),
+        (range(I8, excl(i8(127)), none), i8(127)),
         (range(I8, none, excl(i8(-128))), i8(-128)),
-        // An empty integer range has a default value outside the range.
-        // The lower bound is not a value of the range, so add one.
+        // An empty integer range has a default value outside the range
         (range(U8, incl(u8(2)), incl(u8(1))), u8(3)),
-        // Floating point: lower bound
+        (range(I8, incl(i8(-1)), incl(i8(-2))), i8(-3)),
+        // Floating point: zero, if it is in the range
+        (range(F64, none, none), f64(0)),
+        (f64Upper, f64(0)),
+        (range(F32, none, excl(f32(10.5))), f32(0)),
+        (range(F64, excl(f64(Double.NegativeInfinity)), none), f64(0)),
+        (range(F64, incl(f64(-1.5)), incl(f64(1.5))), f64(0)),
+        // Negative zero is equal to zero, so it does not exclude zero
+        (range(F64, incl(f64(-0.0)), none), f64(0)),
+        (range(F64, none, incl(f64(-0.0))), f64(0)),
+        // Floating point: otherwise a lower bound that is not negative
         (range(F64, incl(f64(1.5)), none), f64(1.5)),
         (range(F64, excl(f64(1.5)), none), f64(Math.nextUp(1.5))),
         (range(F32, excl(f32(1.5)), none), f32(Math.nextUp(1.5f).toDouble)),
         (range(F32, excl(f32(0)), none), f32(java.lang.Float.MIN_VALUE.toDouble)),
+        (range(F64, excl(f64(-0.0)), none), f64(java.lang.Double.MIN_VALUE)),
         (range(F64, excl(f64(Double.PositiveInfinity)), none), f64(Double.PositiveInfinity)),
-        (range(F64, excl(f64(Double.NegativeInfinity)), none), f64(-Double.MaxValue)),
-        // Floating point: upper bound
-        (f64Upper, f64(Math.nextDown(10.5))),
-        (range(F32, none, excl(f32(10.5))), f32(Math.nextDown(10.5f).toDouble)),
+        // Floating point: otherwise the upper bound, since zero is above the range
+        (range(F64, none, incl(f64(-10.5))), f64(-10.5)),
+        (range(F64, none, excl(f64(-10.5))), f64(Math.nextDown(-10.5))),
+        (range(F32, none, excl(f32(-10.5))), f32(Math.nextDown(-10.5f).toDouble)),
+        (range(F64, none, excl(f64(0))), f64(-java.lang.Double.MIN_VALUE)),
+        (range(F64, none, excl(f64(-0.0))), f64(-java.lang.Double.MIN_VALUE)),
+        (range(F64, incl(f64(-5)), incl(f64(-1))), f64(-1)),
         (range(F64, none, excl(f64(Double.NegativeInfinity))), f64(Double.NegativeInfinity)),
-        (range(F64, none, none), f64(0)),
       )
       cases.foreach {
         (t, v) => s"compute default value $v for $t" in
         assert(t.getDefaultValue == Some(v))
       }
       // NaN is not equal to itself, so check NaN results separately
+      def isNaN(t: Range) =
+        t.getDefaultValue.collect { case Value.Float(d, _) => d.isNaN } == Some(true)
       "compute default value NaN for a NaN lower bound" in {
-        val t = range(F64, excl(f64(Double.NaN)), none)
-        assert(t.getDefaultValue.collect { case Value.Float(d, _) => d.isNaN } == Some(true))
+        assert(isNaN(range(F64, excl(f64(Double.NaN)), none)))
+      }
+      // A NaN lower bound with no upper bound uses the lower bound, so that
+      // the range is reported invalid
+      "compute default value NaN for an inclusive NaN lower bound and no upper bound" in {
+        assert(isNaN(range(F64, incl(f64(Double.NaN)), none)))
       }
       "compute default value NaN for a NaN upper bound" in {
-        val t = range(F64, none, incl(f64(Double.NaN)))
-        assert(t.getDefaultValue.collect { case Value.Float(d, _) => d.isNaN } == Some(true))
+        assert(isNaN(range(F64, none, incl(f64(Double.NaN)))))
+      }
+      // A NaN lower bound with a negative upper bound uses the lower bound
+      "compute default value NaN for a NaN lower bound and a negative upper bound" in {
+        assert(isNaN(range(F64, incl(f64(Double.NaN)), incl(f64(-1)))))
+      }
+      // The default value is a value of the range if and only if the range
+      // type is valid
+      "compute a default value outside the range for an empty range" in {
+        val t = range(F64, excl(f64(-1)), excl(f64(-1)))
+        assert(t.getDefaultValue == Some(f64(Math.nextDown(-1.0))))
+        assert(!t.getDefaultValue.exists(t.isValidValue))
       }
     }
 

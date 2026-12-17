@@ -12923,31 +12923,41 @@ of <em>T</em> if and only if <em>T</em> is a valid range type.</p>
 <div class="olist lowerroman">
 <ol class="lowerroman" type="i">
 <li>
-<p>If <em>T</em> has a lower bound and the lower bound is a valid value
-of <em>T</em>, then the default value is the lower bound.</p>
+<p>If zero is a valid value of <em>T</em>, then the default value is zero.</p>
 </li>
 <li>
-<p>Otherwise if <em>T</em> has a lower bound and the lower bound is the
-largest value of the base type, then the default value is the lower bound.</p>
+<p>Otherwise if <em>T</em> has a lower bound <em>B</em> and \$B &gt;= 0\$, then</p>
+<div class="olist upperalpha">
+<ol class="upperalpha" type="A">
+<li>
+<p>If <em>B</em> is a valid value of <em>T</em>, then the default value is <em>B</em>.</p>
 </li>
 <li>
-<p>Otherwise if <em>T</em> has a lower bound, then the default value
-is the lower bound plus one.</p>
+<p>Otherwise if <em>B</em> is the largest value of the base type, then the default
+value is <em>B</em>.</p>
 </li>
 <li>
-<p>Otherwise if <em>T</em> has an upper bound and the upper bound is
-a valid value of <em>T</em>, then the default value is the upper bound.</p>
+<p>Otherwise the default value is \$B + 1\$.</p>
+</li>
+</ol>
+</div>
 </li>
 <li>
-<p>Otherwise if <em>T</em> has an upper bound and the upper bound is the
-smallest value of the base type, then the default value is the upper bound.</p>
+<p>Otherwise <em>T</em> has an upper bound <em>B</em>, and</p>
+<div class="olist upperalpha">
+<ol class="upperalpha" type="A">
+<li>
+<p>If <em>B</em> is a valid value of <em>T</em>, then the default value is <em>B</em>.</p>
 </li>
 <li>
-<p>Otherwise if <em>T</em> has an upper bound, then the default value
-is the upper bound minus one.</p>
+<p>Otherwise if <em>B</em> is the smallest value of the base type, then the default
+value is <em>B</em>.</p>
 </li>
 <li>
-<p>Otherwise the default value is zero.</p>
+<p>Otherwise the default value is \$B - 1\$.</p>
+</li>
+</ol>
+</div>
 </li>
 </ol>
 </div>
@@ -12958,31 +12968,42 @@ Proceed as follows:</p>
 <div class="olist lowerroman">
 <ol class="lowerroman" type="i">
 <li>
-<p>If <em>T</em> has a lower bound and the lower bound is a valid value
-of <em>T</em>, then the default value is the lower bound.</p>
+<p>If zero is a valid value of <em>T</em>, then the default value is zero.</p>
 </li>
 <li>
-<p>Otherwise if <em>T</em> has a lower bound and the lower bound is NaN
-or + infinity, then the default value is the lower bound.</p>
+<p>Otherwise if <em>T</em> has a lower bound <em>B</em>, and <em>B</em> is NaN or \$B &gt;= 0\$,
+then</p>
+<div class="olist upperalpha">
+<ol class="upperalpha" type="A">
+<li>
+<p>If <em>B</em> is a valid value of <em>T</em>, then the default value is <em>B</em>.</p>
 </li>
 <li>
-<p>Otherwise if <em>T</em> has a lower bound, then the default value
-is the smallest value of the base type that is greater than the lower bound.</p>
+<p>Otherwise if <em>B</em> is NaN or + infinity, then the default value is <em>B</em>.</p>
 </li>
 <li>
-<p>Otherwise if <em>T</em> has an upper bound and the upper bound is
-a valid value of <em>T</em>, then the default value is the upper bound.</p>
+<p>Otherwise the default value is the smallest value of the base type that is
+greater than <em>B</em>.</p>
+</li>
+</ol>
+</div>
 </li>
 <li>
-<p>Otherwise if <em>T</em> has an upper bound and the upper bound is NaN
-or - infinity, then the default value is the upper bound.</p>
+<p>Otherwise <em>T</em> has an upper bound <em>B</em>, and</p>
+<div class="olist upperalpha">
+<ol class="upperalpha" type="A">
+<li>
+<p>If <em>B</em> is a valid value of <em>T</em>, then the default value is <em>B</em>.</p>
 </li>
 <li>
-<p>Otherwise if <em>T</em> has an upper bound, then the default value
-is the greatest value of the base type that is less than the upper bound.</p>
+<p>Otherwise if <em>B</em> is NaN or - infinity, then the default value is <em>B</em>.</p>
 </li>
 <li>
-<p>Otherwise the default value is zero.</p>
+<p>Otherwise the default value
+is the greatest value of the base type that is less than <em>B</em>.</p>
+</li>
+</ol>
+</div>
 </li>
 </ol>
 </div>
@@ -15150,7 +15171,7 @@ equivalent.</p>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-15 14:43:43 -0800
+Last updated 2026-12-15 17:42:23 -0800
 </div>
 </div>
 <script src="code-prettify/run_prettify.js"></script>

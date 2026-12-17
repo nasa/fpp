@@ -303,48 +303,49 @@ of _T_ if and only if _T_ is a valid range type.
 
 .. If the base type of _T_ is a primitive integer type, then
 
-... If _T_ has a lower bound and the lower bound is a valid value
-of _T_, then the default value is the lower bound.
+... If zero is a valid value of _T_, then the default value is zero.
 
-... Otherwise if _T_ has a lower bound and the lower bound is the
-largest value of the base type, then the default value is the lower bound.
+... Otherwise if _T_ has a lower bound _B_ and stem:[B >= 0], then
 
-... Otherwise if _T_ has a lower bound, then the default value
-is the lower bound plus one.
+.... If _B_ is a valid value of _T_, then the default value is _B_.
 
-... Otherwise if _T_ has an upper bound and the upper bound is
-a valid value of _T_, then the default value is the upper bound.
+.... Otherwise if _B_ is the largest value of the base type, then the default 
+     value is _B_.
 
-... Otherwise if _T_ has an upper bound and the upper bound is the
-smallest value of the base type, then the default value is the upper bound.
+.... Otherwise the default value is stem:[B + 1].
 
-... Otherwise if _T_ has an upper bound, then the default value
-is the upper bound minus one.
+... Otherwise _T_ has an upper bound _B_, and
 
-... Otherwise the default value is zero.
+.... If _B_ is a valid value of _T_, then the default value is _B_.
+
+.... Otherwise if _B_ is the smallest value of the base type, then the default
+     value is _B_.
+
+.... Otherwise the default value is stem:[B - 1].
 
 .. Otherwise the base type of _T_ is a floating-point type.
 Proceed as follows:
 
-... If _T_ has a lower bound and the lower bound is a valid value
-of _T_, then the default value is the lower bound.
+... If zero is a valid value of _T_, then the default value is zero.
 
-... Otherwise if _T_ has a lower bound and the lower bound is NaN
-or + infinity, then the default value is the lower bound.
+... Otherwise if _T_ has a lower bound _B_, and _B_ is NaN or stem:[B >= 0],
+then
 
-... Otherwise if _T_ has a lower bound, then the default value
-is the smallest value of the base type that is greater than the lower bound.
+.... If _B_ is a valid value of _T_, then the default value is _B_.
 
-... Otherwise if _T_ has an upper bound and the upper bound is
-a valid value of _T_, then the default value is the upper bound.
+.... Otherwise if _B_ is NaN or + infinity, then the default value is _B_.
 
-... Otherwise if _T_ has an upper bound and the upper bound is NaN
-or - infinity, then the default value is the upper bound.
+.... Otherwise the default value is the smallest value of the base type that is
+     greater than _B_.
 
-... Otherwise if _T_ has an upper bound, then the default value
-is the greatest value of the base type that is less than the upper bound.
+... Otherwise _T_ has an upper bound _B_, and
 
-... Otherwise the default value is zero.
+.... If _B_ is a valid value of _T_, then the default value is _B_.
+
+.... Otherwise if _B_ is NaN or - infinity, then the default value is _B_.
+
+.... Otherwise the default value
+is the greatest value of the base type that is less than _B_.
 
 * The default value associated with
 <<Types_The-Boolean-Type,`bool`>> is `false`.
