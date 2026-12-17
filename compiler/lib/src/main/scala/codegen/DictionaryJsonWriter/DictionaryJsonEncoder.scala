@@ -566,6 +566,16 @@ case class DictionaryJsonEncoder(
         }
     }
 
+    /** JSON Encoding for Component Instances */
+    private implicit def componentInstanceEncoder: Encoder[ComponentInstance] = new Encoder[ComponentInstance] {
+        override def apply(instance: ComponentInstance): Json =
+            Json.obj(
+                "name" -> instance.toString.asJson,
+                "component" -> componentName(instance).asJson,
+                "baseId" -> instance.baseId.asJson
+            )
+    }
+
     /** JSON Encoding for Telemetry Packet Sets */
     private implicit def tlmPacketSetEncoder: Encoder[(Name.Unqualified, TlmPacketSet)] = new Encoder[(Name.Unqualified, TlmPacketSet)] {
         override def apply(entry: (Name.Unqualified, TlmPacketSet)): Json = {
@@ -604,6 +614,7 @@ case class DictionaryJsonEncoder(
             "metadata" -> dictionaryState.metadata.asJson,
             "typeDefinitions" -> typeDefSymbols.asJson,
             "constants" -> constantSymbols.asJson,
+            "componentInstances" -> dictionary.componentInstanceSet.toList.sortBy(ci => (ci.baseId, ci.toString)).asJson,
             "commands" -> dictionary.commandEntryMap.asJson,
             "parameters" -> dictionary.paramEntryMap.asJson,
             "events" -> dictionary.eventEntryMap.asJson,
@@ -639,6 +650,10 @@ case class DictionaryJsonEncoder(
             case None => json
         }
     }
+
+    /** Gets the qualified name of the component definition of a component instance */
+    private def componentName(instance: ComponentInstance): String =
+        dictionaryState.a.getQualifiedName(Symbol.Component(instance.component.aNode)).toString
 
     /** Returns the updated JSON object with fields of optionalMap added only if they map to Some value*/
     private def jsonWithOptionalValues(json: Json, optionals: Map[String, Option[Any]]): Json = {

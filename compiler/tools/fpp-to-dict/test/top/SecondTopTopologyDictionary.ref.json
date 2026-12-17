@@ -651,6 +651,18 @@
       "value" : 256
     }
   ],
+  "componentInstances" : [
+    {
+      "name" : "Module1.mySecondC1",
+      "component" : "Module1.Component1",
+      "baseId" : 1280
+    },
+    {
+      "name" : "Module1.mySecondC2",
+      "component" : "Module1.Component2",
+      "baseId" : 1536
+    }
+  ],
   "commands" : [
     {
       "name" : "Module1.mySecondC1.Command1",

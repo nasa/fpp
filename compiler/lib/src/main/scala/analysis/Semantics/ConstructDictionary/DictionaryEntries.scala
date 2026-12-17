@@ -7,6 +7,7 @@ final case class DictionaryEntries(a: Analysis, t: Topology) {
 
   def updateEntries(d: Dictionary): Dictionary =
     d.copy(
+      componentInstanceSet = t.componentInstanceMap.keys.toSet,
       commandEntryMap = getCommandEntryMap(t),
       tlmChannelEntryMap = getTlmChannelEntryMap(t),
       eventEntryMap = getEventEntryMap(t),
