@@ -331,6 +331,13 @@
       "value" : 256
     }
   ],
+  "componentInstances" : [
+    {
+      "name" : "M.I1",
+      "component" : "M.C",
+      "baseId" : 256
+    }
+  ],
   "commands" : [
     {
       "name" : "M.I1.P_PRM_SET",

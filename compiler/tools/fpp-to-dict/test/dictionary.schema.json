@@ -297,6 +297,28 @@
                 ]
             }
         },
+        "componentInstances": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "component": {
+                        "type": "string"
+                    },
+                    "baseId": {
+                        "type": "number"
+                    }
+                },
+                "required": [
+                    "name",
+                    "component",
+                    "baseId"
+                ]
+            }
+        },
         "commands": {
             "type": "array",
             "items": {
