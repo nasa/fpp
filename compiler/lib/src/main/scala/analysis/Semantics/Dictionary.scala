@@ -6,6 +6,8 @@ import fpp.compiler.util._
 final case class Dictionary(
   /** A set of symbols used in the dictionary */
   usedSymbolSet: Set[Symbol] = Set(),
+  /** The set of component instances in the dictionary */
+  componentInstanceSet: Set[ComponentInstance] = Set(),
   /** The map from global IDs to command entries */
   commandEntryMap: Map[Command.Opcode, Dictionary.CommandEntry] = Map(),
   /** The map from global IDs to telemetry channel entries */
