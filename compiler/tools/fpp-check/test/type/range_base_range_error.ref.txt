@@ -1,0 +1,5 @@
+fpp-check
+[ local path prefix ]/compiler/tools/fpp-check/test/type/range_base_range_error.fpp:2.10
+type T = R in [1, 5]
+         ^
+error: R is not a primitive numeric type

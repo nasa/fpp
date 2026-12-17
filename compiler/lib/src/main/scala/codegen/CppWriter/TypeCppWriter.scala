@@ -42,6 +42,10 @@ case class TypeCppWriter(
 
     override def primitiveInt(s: CppWriterState, t: Type.PrimitiveInt) = t.toString
 
+    override def range(s: CppWriterState, t: Type.Range) =
+      // TODO: Write out a C++ template instantiation for the range type
+      ty(s, t.baseType)
+
     override def string(s: CppWriterState, t: Type.String) = stringTypeName
 
     override def struct(s: CppWriterState, t: Type.Struct) =

@@ -1,0 +1,9 @@
+type T1 = U8 in [5, 5]
+type T2 = U8 in (4, 6)
+type T3 = U8 in [0, 255]
+type T4 = I8 in [-128, 127]
+type T5 = F32 in (0.0, 1.0)
+type T6 = F32 in [0.1, 0.2]
+type T7 = F64 in [--, 10.5)
+type T8 = U8 in [0, N]
+constant N = 10

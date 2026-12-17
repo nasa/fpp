@@ -1,0 +1,5 @@
+fpp-check
+[ local path prefix ]/compiler/tools/fpp-check/test/type/range_bound_string_error.fpp:3.17
+type T = U8 in ["abc", 10]
+                ^
+error: cannot convert string to U8

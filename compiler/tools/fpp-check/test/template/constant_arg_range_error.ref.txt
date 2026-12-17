@@ -1,0 +1,5 @@
+fpp-check
+[ local path prefix ]/compiler/tools/fpp-check/test/template/constant_arg_range_error.fpp:5.19
+expand M(constant 11)
+                  ^
+error: cannot convert value 11 to type U8 in [0: U8, 10: U8]

@@ -412,6 +412,129 @@ class ValueSpec extends AnyWordSpec {
     }
   }
 
+  "convert to range types" should {
+    import Ast.TypeNameRange.BoundKind.{EXCLUSIVE, INCLUSIVE}
+    def incl(v: Value) = Some(INCLUSIVE -> Some(v))
+    def excl(v: Value) = Some(EXCLUSIVE -> Some(v))
+    val none = None
+    // A bound whose value is not known
+    val unknown = Some(INCLUSIVE -> None)
+    // U8 in [0, 10]
+    val u8Range = Types.range(Type.U8, incl(createU8(0)), incl(createU8(10)))
+    // U8 in (0, 10)
+    val u8Excl = Types.range(Type.U8, excl(createU8(0)), excl(createU8(10)))
+    // F32 in [0.0, 10.0]
+    val f32Range = Types.range(Type.F32, incl(createF32(0)), incl(createF32(10)))
+    // F64 in [--, 10.5)
+    val f64Upper = Types.range(Type.F64, none, excl(createF64(10.5)))
+    // U8 in [2, --]
+    val u8Lower = Types.range(Type.U8, incl(createU8(2)), none)
+    // A range type whose base type is an alias
+    val aliasBase = Types.range(
+      Types.aliasType("TU8", Type.U8, 7), incl(createU8(0)), incl(createU8(10))
+    )
+    // An alias of a range type
+    val aliasOfRange = Types.aliasType("R", u8Range, 6)
+    val u8Enum = Types.enumeration("E", Type.U8, 5)
+    val arrayOfRange = Type.AnonArray(Some(3), u8Range)
+    val structOfRange = Type.AnonStruct(Map("a" -> u8Range))
+    val triples: List[(Value, Type, Option[Value])] = List(
+      // The examples in the spec
+      (Integer(5), u8Range, Some(createU8(5))),
+      (Integer(11), u8Range, None),
+      (Integer(300), u8Range, None),
+      (createF64(2.5), f32Range, Some(createF32(2.5))),
+      (createU8(5), Type.Integer, Some(Integer(5))),
+      (createU8(5), Type.F32, Some(createF32(5))),
+      // Inclusive and exclusive bounds
+      (Integer(0), u8Range, Some(createU8(0))),
+      (Integer(10), u8Range, Some(createU8(10))),
+      (Integer(-1), u8Range, None),
+      (Integer(0), u8Excl, None),
+      (Integer(1), u8Excl, Some(createU8(1))),
+      (Integer(9), u8Excl, Some(createU8(9))),
+      (Integer(10), u8Excl, None),
+      (Integer(1), u8Lower, None),
+      (Integer(255), u8Lower, Some(createU8(255))),
+      // The source value already has the base type
+      (createU8(10), u8Range, Some(createU8(10))),
+      (createU8(11), u8Range, None),
+      // Convert to the base type first, then check the range
+      (createI64(5), u8Range, Some(createU8(5))),
+      (createI64(-1), u8Range, None),
+      (createU16(5), u8Range, Some(createU8(5))),
+      (createU16(300), u8Range, None),
+      (createF64(10.5), u8Range, Some(createU8(10))),
+      (createF64(-0.5), u8Range, Some(createU8(0))),
+      (createF64(11), u8Range, None),
+      (createF64(Double.NaN), u8Range, None),
+      (createF64(Double.PositiveInfinity), u8Range, None),
+      (createU8(5), f32Range, Some(createF32(5))),
+      (createU8(11), f32Range, None),
+      (createF64(1e40), f32Range, None),
+      // 10.0000001 rounds to 10.0 at F32, which is in range
+      (createF64(10.0000001), f32Range, Some(createF32(10))),
+      // Floating-point ranges
+      (Integer(10), f64Upper, Some(createF64(10))),
+      (Integer(11), f64Upper, None),
+      (createF64(10.5), f64Upper, None),
+      (createF64(Math.nextDown(10.5)), f64Upper, Some(createF64(Math.nextDown(10.5)))),
+      (createF64(Double.NegativeInfinity), f64Upper, Some(createF64(Double.NegativeInfinity))),
+      (createF64(Double.NaN), f64Upper, None),
+      // A bound whose value is not known is treated as no bound
+      (Integer(5), Types.range(Type.U8, unknown, unknown), Some(createU8(5))),
+      (Integer(300), Types.range(Type.U8, unknown, unknown), None),
+      // Aliases
+      (Integer(5), aliasOfRange, Some(createU8(5))),
+      (Integer(11), aliasOfRange, None),
+      (Integer(5), aliasBase, Some(createU8(5))),
+      (Integer(11), aliasBase, None),
+      // Enums are converted through the representation type
+      (EnumConstant(("A", 3), u8Enum), u8Range, Some(createU8(3))),
+      (EnumConstant(("B", 200), u8Enum), u8Range, None),
+      // Range types as array element types and struct member types
+      (Integer(5), arrayOfRange, Some(createAnonArray(3, createU8(5)))),
+      (Integer(11), arrayOfRange, None),
+      (Integer(5), structOfRange, Some(AnonStruct(Map("a" -> createU8(5))))),
+      (Integer(11), structOfRange, None),
+      (
+        AnonArray(List(Integer(1), Integer(2), Integer(3))),
+        arrayOfRange,
+        Some(AnonArray(List(createU8(1), createU8(2), createU8(3))))
+      ),
+      (AnonArray(List(Integer(1), Integer(2), Integer(11))), arrayOfRange, None),
+      (
+        AnonStruct(Map("a" -> Integer(5))),
+        structOfRange,
+        Some(AnonStruct(Map("a" -> createU8(5))))
+      ),
+      (AnonStruct(Map("a" -> Integer(11))), structOfRange, None),
+      // A missing struct member gets the default value of its type
+      (
+        AnonStruct(Map()),
+        Type.AnonStruct(Map("a" -> u8Lower)),
+        Some(AnonStruct(Map("a" -> createU8(2))))
+      ),
+      // Values that cannot be converted to a number cannot be converted to a range
+      (defaultBoolean, u8Range, None),
+      (defaultString, u8Range, None),
+      (defaultAnonArray3U32, u8Range, None),
+      (array, u8Range, None),
+      (anonStruct, u8Range, None),
+      (struct, u8Range, None),
+    )
+    triples.foreach {
+      triple => s"evaluate ${triple._1} and ${triple._2} to ${triple._3}" in
+      assert(triple._1.convertToType(triple._2) == triple._3)
+    }
+    // NaN is not equal to itself, so check this case separately
+    "convert NaN to a range type with no bounds" in {
+      val t = Types.range(Type.F32, none, none)
+      val result = createF64(Double.NaN).convertToType(t)
+      assert(result.collect { case Float(d, Type.Float.F32) => d.isNaN } == Some(true))
+    }
+  }
+
   "decimal string" should {
     val pairs: List[(Value.Float, java.lang.String)] = List(
       // Exactly representable at F32: same text as the Double

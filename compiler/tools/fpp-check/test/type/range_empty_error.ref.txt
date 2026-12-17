@@ -1,0 +1,5 @@
+fpp-check
+[ local path prefix ]/compiler/tools/fpp-check/test/type/range_empty_error.fpp:1.17
+type T = U8 in [1, 0]
+                ^
+error: range type U8 in [1: U8, 0: U8] contains no values

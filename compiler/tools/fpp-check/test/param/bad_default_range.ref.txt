@@ -1,0 +1,5 @@
+fpp-check
+[ local path prefix ]/compiler/tools/fpp-check/test/param/bad_default_range.fpp:5.22
+  param P: T default 11
+                     ^
+error: cannot convert value 11 to type T

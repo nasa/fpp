@@ -21,11 +21,17 @@ sealed trait Value {
   def convertToDistinctType(t: Type): Option[Value] = None
 
   /** Convert this value to a type */
-  final def convertToType(t: Type): Option[Value] = {
-    if (Type.areIdentical(getType, t.getUnderlyingType))
-      Some(this)
-    else convertToDistinctType(t)
-  }
+  final def convertToType(t: Type): Option[Value] =
+    t.getUnderlyingType match {
+      // Convert to the base type, then check that the result is in range.
+      // A value of a range type is a value of the base type, so there is
+      // nothing to do when this value comes from a range type.
+      case range : Type.Range =>
+        convertToType(range.baseType).filter(range.isValidValue)
+      case t1 =>
+        if (Type.areIdentical(getType, t1)) Some(this)
+        else convertToDistinctType(t)
+    }
 
   /** Divide one value by another */
   final def /(v: Value): Option[Value] = {

@@ -95,9 +95,9 @@ the specifiers for errors.
 
 ==== Types
 
-For each type _t_:
+For each type name _t_:
 
-. If _t_ is a string type, then check that the size is greater than or equal to zero.
+. If _t_ names a string type, then check that the size is greater than or equal to zero.
 
 . If _t_ refers to a struct, array, type alias, or enum definition _d_, then
 
@@ -105,3 +105,9 @@ For each type _t_:
 
 .. Use the updated type of _d_ to update the array sizes, range bounds,
 default values, and format specifiers appearing in _t_.  
+
+. If _t_ names a range type, then
+
+.. Compute the values for the range bounds of _t_.
+
+.. Update _t_ to reflect the values of the range bounds.

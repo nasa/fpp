@@ -14,6 +14,8 @@ bound_param_capture
 bound_param_capture_ok
 chained_constants
 constant_param_array_promote
+constant_arg_range_error
+constant_arg_range_ok
 constant_param_array_promote_bad_subscript
 constant_with_default
 definition_point_scoping

@@ -33,6 +33,8 @@ trait TypeVisitor {
 
   def struct(in: In, t: Type.Struct): Out = default(in, t)
 
+  def range(in: In, t: Type.Range): Out = default(in, t)
+
   def ty(in: In, t: Type): Out = matchType(in, t)
 
   final def matchType(in: In, t: Type): Out =
@@ -47,6 +49,7 @@ trait TypeVisitor {
       case t : Type.Float => float(in, t)
       case Type.Integer => integer(in)
       case t : Type.PrimitiveInt => primitiveInt(in, t)
+      case t : Type.Range => range(in, t)
       case t : Type.String => string(in, t)
       case t : Type.Struct => struct(in, t)
     }

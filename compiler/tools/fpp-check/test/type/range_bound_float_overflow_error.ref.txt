@@ -1,0 +1,5 @@
+fpp-check
+[ local path prefix ]/compiler/tools/fpp-check/test/type/range_bound_float_overflow_error.fpp:1.21
+type T = F32 in [0, 1e40]
+                    ^
+error: cannot convert value 1.0E40: F64 to type F32

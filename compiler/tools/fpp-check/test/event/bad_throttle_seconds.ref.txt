@@ -2,4 +2,4 @@ fpp-check
 [ local path prefix ]/compiler/tools/fpp-check/test/event/bad_throttle_seconds.fpp:5.11
     every {seconds=4294967295 + 1}
           ^
-error: cannot convert value { seconds = 4294967296 } to type { seconds: U32, useconds: U32 }
+error: cannot convert value { seconds = 4294967296 } to type { seconds: U32, useconds: U32 in [0: U32, 999999: U32] }
