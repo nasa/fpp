@@ -2017,7 +2017,11 @@ it.</p>
 <code>dictionary</code>
 <em>]</em>
 <code>vector</code> <a href="#Lexical-Elements_Identifiers"><em>identifier</em></a> <code>=</code>
-<code>[</code> <code>]</code> <a href="#Type-Names"><em>type-name</em></a> <em>vector-size</em>
+<code>[</code> <a href="#Expressions"><em>expression</em></a>
+<em>[</em>
+<code>:</code> <a href="#Type-Names"><em>type-name</em></a>
+<em>]</em>
+<code>]</code> <a href="#Type-Names"><em>type-name</em></a>
 <em>[</em>
 <code>default</code> <a href="#Expressions"><em>expression</em></a>
 <em>]</em>
@@ -2025,27 +2029,14 @@ it.</p>
 <code>format</code> <a href="#Expressions_String-Literals"><em>string-literal</em></a>
 <em>]</em></p>
 </div>
-<div class="paragraph">
-<p><em>vector-size</em> has one of the following forms:</p>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p><code>size</code> <a href="#Expressions"><em>expression</em></a></p>
-</li>
-<li>
-<p><code>size</code> <a href="#Expressions"><em>expression</em></a> <code>:</code> <a href="#Type-Names"><em>type-name</em></a></p>
-</li>
-</ul>
-</div>
 </div>
 <div class="sect3">
 <h4 id="Definitions_Vector-Definitions_Semantics">5.4.2. Semantics</h4>
 <div class="paragraph">
 <p>The identifier is the name <em>N</em> of the new type.
-The expression in <em>vector-size</em> must evaluate to a compile-time constant
+The first expression must evaluate to a compile-time constant
 numeric value <em>n</em> whose value is greater than zero.
-The type name preceding <em>vector-size</em> names the type <em>T</em> of each vector
+The type name following <code>]</code> names the type <em>T</em> of each vector
 element.</p>
 </div>
 <div class="paragraph">
@@ -2055,14 +2046,14 @@ The value <em>n</em> is called the <strong>maximum size</strong> of the vector t
 The type <em>T</em> is called the <strong>element type</strong> of the vector type <em>T'</em>.</p>
 </div>
 <div class="paragraph">
-<p>The type name in <em>vector-size</em> is optional.
+<p>The type name following <code>:</code> is optional.
 If present, it names the <strong>length representation type</strong> of <em>T'</em>.
 The <a href="#Types_Underlying-Types">underlying type</a> of the length representation
 type must be
 an unsigned <a href="#Types_Primitive-Integer-Types">primitive integer type</a>.
 If the type name is absent, then the length representation type is the
 <a href="#Definitions_Framework-Definitions_Type-Definitions">framework type</a>
-<code>FwSizeStoreType</code>, and <em>vector-size</em> represents an
+<code>FwSizeStoreType</code>, and the vector definition represents an
 <a href="#Definitions-and-Uses_Implied-Uses">implied use</a> of <code>FwSizeStoreType</code>.</p>
 </div>
 <div class="paragraph">
@@ -2088,22 +2079,26 @@ definition must conform to the rules stated in the
 <div class="listingblock">
 <div class="content">
 <pre class="prettyprint highlight"><code data-lang="fpp"># Defines a vector type A of at most 3 U8 elements with default value [ ]
-vector A = [] U8 size 3
+vector A = [3] U8
 
 # Defines a vector type B of at most 3 U8 elements with length representation
 # type U16
-vector B = [] U8 size 3: U16
+vector B = [3: U16] U8
 
 # Defines a vector type C of at most 4 F32 elements with default value [ 1, 2 ]
-vector C = [] F32 size 4 default [ 1, 2 ]
+vector C = [4] F32 default [ 1, 2 ]
 
 # Defines a vector type D of at most 3 F32 elements with default value [ ]
 # and element format {.03f}
-vector D = [] F32 size 3 format "{.03f}"
+vector D = [3] F32 format "{.03f}"
 
 # Defines a vector type E of at most 3 U32 elements with default value
 # [ 1 ] after converting 1 to [ 1 ]
-vector E = [] U32 size 3 default 1</code></pre>
+vector E = [3] U32 default 1
+
+# Defines a vector type F of at most 3 elements of type string size 80,
+# with length representation type U32
+vector F = [3: U32] string size 80</code></pre>
 </div>
 </div>
 </div>
@@ -10626,7 +10621,7 @@ constant b = sizeof(F64) # sizeof(F64) evaluates to 8
 array A = [3] U16
 constant c = sizeof(A) # sizeof(A) evaluates to 6
 
-vector V = [] U16 size 3: U16
+vector V = [3: U16] U16
 constant d = sizeof(V) # sizeof(V) evaluates to 8</code></pre>
 </div>
 </div>
@@ -14942,7 +14937,7 @@ equivalent.</p>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-09 10:50:42 -0800
+Last updated 2026-12-16 17:13:19 -0800
 </div>
 </div>
 <script src="code-prettify/run_prettify.js"></script>

@@ -162,15 +162,15 @@ object ExpandTemplates extends AstUnitTransformer
   ) = {
     val data = aNode._2.data
     for {
-      (_, eltType) <- matchTypeName(a, data.eltType)
       (_, size) <- matchExprNode(a, data.size)
       lengthRepType <- typeNameNodeOpt(a, data.lengthRepType)
+      (_, eltType) <- matchTypeName(a, data.eltType)
       default <- exprNodeOpt(a, data.default)
     } yield {
       val dataCopy = data.copy(
-        eltType = eltType,
         size = size,
         lengthRepType = lengthRepType,
+        eltType = eltType,
         default = default,
         format = cloneStringNodeOpt(a, data.format)
       )

@@ -108,9 +108,9 @@ object Ast {
   /** Vector definition */
   final case class DefVector(
     name: Ident,
-    eltType: AstNode[TypeName],
     size: AstNode[Expr],
     lengthRepType: Option[AstNode[TypeName]],
+    eltType: AstNode[TypeName],
     default: Option[AstNode[Expr]],
     format: Option[AstNode[String]],
     isDictionaryDef: Boolean

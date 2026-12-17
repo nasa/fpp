@@ -104,16 +104,16 @@ object Parser extends Parsers {
 
   def defVector: Parser[Ast.DefVector] = {
     opt(dictionary) ~ (vector ~>! ident <~! equals) ~!
-      (lbracket ~>! rbracket ~>! node(typeName)) ~!
-      (size ~>! exprNode) ~! opt(colon ~>! node(typeName)) ~!
+      (lbracket ~>! exprNode) ~! opt(colon ~>! node(typeName)) ~!
+      (rbracket ~>! node(typeName)) ~!
       opt(default ~>! exprNode) ~!
       opt(format ~>! node(literalString)) ^^ {
-      case dictionary ~ name ~ eltType ~ size ~ lengthRepType ~ default ~ format =>
+      case dictionary ~ name ~ size ~ lengthRepType ~ eltType ~ default ~ format =>
         Ast.DefVector(
           name,
-          eltType,
           size,
           lengthRepType,
+          eltType,
           default,
           format,
           dictionary.isDefined
