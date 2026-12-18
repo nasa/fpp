@@ -85,16 +85,20 @@ class ParserSpec extends AnyWordSpec {
     parseAllOK(
       Parser.defVector,
       List(
-        "vector v = [10] U32",
-        "vector v = [10] U32 default [ 1, 2 ]",
-        "vector v = [10] U32 default [ 1, 2 ] format \"{} counts\"",
-        "vector v = [10: U16] U32",
-        "vector v = [10: a.b.C] U32",
-        "vector v = [10: U16] U32 default 1 format \"{} counts\"",
-        "vector v = [3: U32] string size 80",
-        "vector v = [3] string size 80",
-        "vector v = [a + 1] U32",
-        "dictionary vector v = [10: U8] U32"
+        "vector v = <10> U32",
+        "vector v = <10> U32 default < 1, 2 >",
+        "vector v = <10> U32 default < 1, 2 > format \"{} counts\"",
+        "vector v = <10> U32 default < >",
+        "vector v = <10: U16> U32",
+        "vector v = <10: a.b.C> U32",
+        "vector v = <10: U16> U32 default < 1 > format \"{} counts\"",
+        "vector v = <3: U32> string size 80",
+        "vector v = <3> string size 80",
+        "vector v = <a + 1> U32",
+        "vector v = <a >> 1> U32",
+        "vector v = <(a << 1): U16> U32",
+        "vector v = < <1> > U32",
+        "dictionary vector v = <10: U8> U32"
       )
     )
   }
@@ -103,22 +107,27 @@ class ParserSpec extends AnyWordSpec {
     parseAllError(
       Parser.defVector,
       List(
-        // Missing the brackets
+        // Missing the angle brackets
         "vector v = U32",
+        // Square brackets instead of angle brackets
+        "vector v = [10] U32",
+        "vector v = [10: U16] U32",
         // Missing the size expression
-        "vector v = [] U32",
-        "vector v = [: U16] U32",
+        "vector v = <> U32",
+        "vector v = <: U16> U32",
         // Missing the length representation type
-        "vector v = [10:] U32",
-        // Missing the closing bracket
-        "vector v = [10 U32",
-        "vector v = [10: U16 U32",
+        "vector v = <10:> U32",
+        // Missing the closing angle bracket
+        "vector v = <10 U32",
+        "vector v = <10: U16 U32",
+        // >> is a shift, not a closing angle bracket
+        "vector v = <<1>> U32",
         // Missing the element type
-        "vector v = [10]",
-        "vector v = [10: U16]",
+        "vector v = <10>",
+        "vector v = <10: U16>",
         // Size after the element type
-        "vector v = [] U32 size 10",
-        "vector v = [] U32 size 10: U16"
+        "vector v = <> U32 size 10",
+        "vector v = <> U32 size 10: U16"
       )
     )
   }
@@ -410,7 +419,26 @@ class ParserSpec extends AnyWordSpec {
            }""",
         "sizeof(U32)",
         "sizeof(string size 10)",
-        "sizeof(a.b.c)"
+        "sizeof(a.b.c)",
+        "< >",
+        "<>",
+        "< 0, 1, 2 >",
+        """<
+             0
+             1
+             2
+           >""",
+        """<
+             0,
+             1,
+             2,
+           >""",
+        "< < 0 >, < > >",
+        "[ < 0 >, < 1, 2 > ]",
+        "< 4 >> 1 >",
+        "< 1 << 2 >",
+        "< 0, 1 >[1]",
+        "< { x = 1 } >"
       )
     )
   }
@@ -422,6 +450,14 @@ class ParserSpec extends AnyWordSpec {
         "@",
         "a.",
         "bool",
+        // Missing the closing angle bracket
+        "< 0, 1",
+        // << and >> are shifts, not angle brackets
+        "<<0>, <>>",
+        "< <0> >>",
+        // There is no less-than or greater-than operator
+        "1 < 2",
+        "1 > 2",
       )
     )
   }
@@ -1022,6 +1058,28 @@ class ParserSpec extends AnyWordSpec {
         "expand T()",
         "expand A.B.T(constant 1 + 2, instance a.b, type U32)",
         "expand $template(constant 0, instance i1, type U32)",
+      )
+    )
+  }
+
+  "vector format round trip OK" should {
+    roundTripAllOK(
+      List(
+        "vector V = <3> U8",
+        "vector V = <3: U16> U8",
+        "vector V = <3> U8 default < 1, 2 > format \"{} counts\"",
+        "dictionary vector V = <3: U32> string size 80",
+        "vector V = <a >> 1> U8",
+        "vector V = <(a << 1): U16> U8",
+        "vector V = < <1> > U8",
+        "vector V = < <1>: U16> U8",
+        "constant a = < >",
+        "constant a = < 0, 1, 2 >",
+        "constant a = < < 0 >, < > >",
+        "constant a = [ < 0 >, < 1, 2 > ]",
+        "constant a = < 4 >> 1 >",
+        "constant a = < 0, 1 >[1]",
+        "expand T(constant < 1, 2 >)",
       )
     )
   }

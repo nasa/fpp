@@ -154,6 +154,9 @@ trait TypeExpressionAnalyzer
 
   override def exprUnopNode(a: Analysis, node: AstNode[Ast.Expr], e: Ast.ExprUnop) = exprNode(a, e.e)
 
+  override def exprVectorNode(a: Analysis, node: AstNode[Ast.Expr], e: Ast.ExprVector) =
+    visitList(a, e.elts, exprNode)
+
   override def exprSizeOfNode(a: Analysis, node: AstNode[Ast.Expr], e: Ast.ExprSizeOf) = 
     typeNameNode(a, e.typeName)
 

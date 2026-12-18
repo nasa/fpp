@@ -1,0 +1,50 @@
+=== Vector Expressions
+
+A *vector expression* is an expression that represents an
+<<Values_Anonymous-Vector-Values,anonymous vector value>>.
+
+==== Syntax
+
+`<` _vector-element-sequence_ `>`
+
+_vector-element-sequence_ is an
+<<Element-Sequences,element sequence>> in which the elements
+are
+<<Expressions,expressions>>, and the terminating punctuation
+is a comma.
+
+==== Semantics
+
+. If the sequence is empty, then the value of the expression is
+the unique value of the
+<<Types_Internal-Types_Anonymous-Vector-Types,empty anonymous vector type>>.
+
+. Otherwise
+
+.. The types of the expressions in the sequence must be
+<<Type-Checking_Computing-a-Common-Type_Lists-of-Types,
+convertible to a common type>>.
+
+.. The value of the expression is formed by computing
+the value of each element and then converting all the
+elements to the common type.
+
+==== Examples
+
+[source,fpp]
+----
+constant a = < 0, 1, 2 > # a is an anonymous vector value with elements 0, 1, 2
+constant b = < > # b is an anonymous vector value with no elements
+
+# c is an anonymous array value with elements < 0 > and < 1, 2 >
+constant c = [ < 0 >, < 1, 2 > ]
+
+# d is an anonymous vector value with elements < 0 > and < >
+constant d = < < 0 >, < > >
+
+# Error: the lexer reads << and >> as single symbols
+constant e = <<0>, <>>
+
+# f is an anonymous vector value with element 2
+constant f = < 4 >> 1 >
+----

@@ -21,5 +21,6 @@ Sizeof-Expressions.adoc
 String-Literals.adoc
 Struct-Expressions.adoc
 Unary-Expressions.adoc
+Vector-Expressions.adoc
 Precedence-and-Associativity.adoc
 "

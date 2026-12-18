@@ -167,10 +167,18 @@ class FppWriter(a: Analysis = Analysis()) extends AstVisitor with LineUtils {
   ) = {
     val (_, node, _) = aNode
     val data = node.data
-    lines(prefixWithDictionary(s"vector ${ident(data.name)} = [", data.isDictionaryDef)).
-      join ("") (exprNode(data.size)).
+    val size = exprNode(data.size)
+    // Separate the angle brackets from a size expression that starts with <
+    // or ends with >, so that they don't lex as << or >>
+    val open = if size.headOption.exists(_.string.startsWith("<")) then "< " else "<"
+    val close = (data.lengthRepType, size.lastOption) match {
+      case (None, Some(l)) if l.string.endsWith(">") => " > "
+      case _ => "> "
+    }
+    lines(prefixWithDictionary(s"vector ${ident(data.name)} = $open", data.isDictionaryDef)).
+      join ("") (size).
       joinOpt (data.lengthRepType) (": ") (typeNameNode).
-      join ("] ") (typeNameNode(data.eltType)).
+      join (close) (typeNameNode(data.eltType)).
       joinOpt (data.default) (" default ") (exprNode).
       joinOpt (data.format) (" format ") (applyToData(string))
   }
@@ -496,6 +504,13 @@ class FppWriter(a: Analysis = Analysis()) extends AstVisitor with LineUtils {
     node: AstNode[Ast.Expr],
     e: Ast.ExprUnop
   ) = lines(unop(e.op)).join ("") (exprNode(e.e))
+
+  override def exprVectorNode(
+    in: In,
+    node: AstNode[Ast.Expr],
+    e: Ast.ExprVector
+  ) =
+    (line("<") :: e.elts.flatMap(exprNode).map(indentIn)) :+ line(">")
 
   override def specCommandAnnotatedNode(
     in: In,

@@ -36,7 +36,7 @@ def module
     size literal int 10
     length representation type type name U16
     type name U32
-    default expr array
+    default expr vector
               literal int 1
               literal int 2
     format {} counts
@@ -743,6 +743,29 @@ def module
         ident c
         literal int 3
   @< Struct
+  @ Vector
+  def constant
+    ident vectorExp
+    expr vector
+      literal int 1
+      literal int 2
+      literal int 3
+  @< Vector
+  @ Empty vector
+  def constant
+    ident emptyVectorExp
+    expr vector
+  @< Empty vector
+  @ Nested vector
+  def constant
+    ident nestedVectorExp
+    expr array
+      expr vector
+        literal int 0
+      expr vector
+        literal int 1
+        literal int 2
+  @< Nested vector
   @ SizeOf
   def module
     ident SizeOf

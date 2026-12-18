@@ -9,11 +9,11 @@ _[_
 `dictionary`
 _]_
 `vector` <<Lexical-Elements_Identifiers,_identifier_>> `=`
-`[` <<Expressions,_expression_>>
+`<` <<Expressions,_expression_>>
 _[_
 `:` <<Type-Names,_type-name_>>
 _]_
-`]` <<Type-Names,_type-name_>>
+`>` <<Type-Names,_type-name_>>
 _[_
 `default` <<Expressions,_expression_>>
 _]_
@@ -26,7 +26,7 @@ _]_
 The identifier is the name _N_ of the new type.
 The first expression must evaluate to a compile-time constant
 numeric value _n_ whose value is greater than zero.
-The type name following `]` names the type _T_ of each vector
+The type name following `>` names the type _T_ of each vector
 element.
 
 The definition associates the name _N_ with a new type _T'_
@@ -62,25 +62,34 @@ definition must conform to the rules stated in the
 
 [source,fpp]
 ----
-# Defines a vector type A of at most 3 U8 elements with default value [ ]
-vector A = [3] U8
+# Defines a vector type A of at most 3 U8 elements with default value < >
+vector A = <3> U8
 
 # Defines a vector type B of at most 3 U8 elements with length representation
 # type U16
-vector B = [3: U16] U8
+vector B = <3: U16> U8
 
-# Defines a vector type C of at most 4 F32 elements with default value [ 1, 2 ]
-vector C = [4] F32 default [ 1, 2 ]
+# Defines a vector type C of at most 4 F32 elements with default value < 1, 2 >
+vector C = <4> F32 default < 1, 2 >
 
-# Defines a vector type D of at most 3 F32 elements with default value [ ]
+# Defines a vector type D of at most 3 F32 elements with default value < >
 # and element format {.03f}
-vector D = [3] F32 format "{.03f}"
+vector D = <3> F32 format "{.03f}"
 
-# Defines a vector type E of at most 3 U32 elements with default value
-# [ 1 ] after converting 1 to [ 1 ]
-vector E = [3] U32 default 1
-
-# Defines a vector type F of at most 3 elements of type string size 80,
+# Defines a vector type E of at most 3 elements of type string size 80,
 # with length representation type U32
-vector F = [3: U32] string size 80
+vector E = <3: U32> string size 80
+
+# Defines an array type F of 2 C elements with default value
+# [ < 1 >, < > ]
+array F = [2] C default [ < 1 >, < > ]
+
+# Error: [ 1, 2 ] is not convertible to G
+vector G = <4> F32 default [ 1, 2 ]
+
+# Error: 1 is not convertible to H
+vector H = <4> F32 default 1
+
+# Error: < 1, 2, 3, 4 > has more than 3 elements
+vector I = <3> U32 default < 1, 2, 3, 4 >
 ----

@@ -166,7 +166,9 @@ The following sequences of characters are symbol tokens in FPP:
 /
 :
 ;
+<
 =
+>
 [
 ]
 {
@@ -174,6 +176,9 @@ The following sequences of characters are symbol tokens in FPP:
 >>
 <<
 ----
+
+The lexer reads two consecutive `<` characters as the symbol `<<`
+and two consecutive `>` characters as the symbol `>>`.
 
 === Identifiers
 
@@ -287,6 +292,7 @@ follow them, without creating an
 /
 :
 ;
+<
 =
 [
 {

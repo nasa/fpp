@@ -385,6 +385,7 @@ object Ast {
   final case class ExprSizeOf(typeName: AstNode[TypeName]) extends Expr
   final case class ExprStruct(members: List[AstNode[StructMember]]) extends Expr
   final case class ExprUnop(op: Unop, e: AstNode[Expr]) extends Expr
+  final case class ExprVector(elts: List[AstNode[Expr]]) extends Expr
 
   /** Topology defintion */
   final case class DefTopology(

@@ -417,6 +417,14 @@ object AstWriter extends AstVisitor with LineUtils {
     lines("expr unop") ++
     (unop(e.op) ++ exprNode(e.e)).map(indentIn)
 
+  override def exprVectorNode(
+    in: In,
+    node: AstNode[Ast.Expr],
+    e: Ast.ExprVector
+  ) =
+    lines("expr vector") ++
+    e.elts.flatMap(exprNode).map(indentIn)
+
   override def specCommandAnnotatedNode(
     in: In,
     aNode: Ast.Annotated[AstNode[Ast.SpecCommand]]

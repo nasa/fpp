@@ -231,6 +231,9 @@ trait AstTransformer {
   def exprUnopNode(in: In, node: AstNode[Ast.Expr], e: Ast.ExprUnop): ResultNode[Ast.Expr] =
     defaultNode(in, node)
 
+  def exprVectorNode(in: In, node: AstNode[Ast.Expr], e: Ast.ExprVector): ResultNode[Ast.Expr] =
+    defaultNode(in, node)
+
   def specCommandAnnotatedNode(
     in: In,
     node: Ast.Annotated[AstNode[Ast.SpecCommand]]
@@ -468,6 +471,7 @@ trait AstTransformer {
       case e : Ast.ExprSizeOf => exprSizeOfNode(in, node, e)
       case e : Ast.ExprStruct => exprStructNode(in, node, e)
       case e : Ast.ExprUnop => exprUnopNode(in, node, e)
+      case e : Ast.ExprVector => exprVectorNode(in, node, e)
     }
 
   final def matchStateMember(in: In, member: Ast.StateMember): Result[List[Ast.StateMember]] = {
