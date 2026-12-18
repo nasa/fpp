@@ -104,8 +104,8 @@ object Parser extends Parsers {
 
   def defVector: Parser[Ast.DefVector] = {
     opt(dictionary) ~ (vector ~>! ident <~! equals) ~!
-      (lbracket ~>! exprNode) ~! opt(colon ~>! node(typeName)) ~!
-      (rbracket ~>! node(typeName)) ~!
+      (langle ~>! exprNode) ~! opt(colon ~>! node(typeName)) ~!
+      (rangle ~>! node(typeName)) ~!
       opt(default ~>! exprNode) ~!
       opt(format ~>! node(literalString)) ^^ {
       case dictionary ~ name ~ size ~ lengthRepType ~ eltType ~ default ~ format =>
@@ -369,6 +369,9 @@ object Parser extends Parsers {
       def trueExpr = trueToken ^^ (_ =>
         Ast.ExprLiteralBool(Ast.LiteralBool.True))
 
+      def vectorExpr =
+        langle ~>! elementSequence(exprNode, comma) <~! rangle ^^ (es => Ast.ExprVector(es))
+
       arrayExpr |
         falseExpr |
         floatExpr |
@@ -379,6 +382,7 @@ object Parser extends Parsers {
         stringExpr |
         structExpr |
         trueExpr |
+        vectorExpr |
         failure("expression expected")
     }
 
@@ -1312,6 +1316,8 @@ object Parser extends Parsers {
 
   private def lbrace = accept("{", { case t: Token.LBRACE => t })
 
+  private def langle = accept("<", { case t: Token.LANGLE => t })
+
   private def lbracket = accept("[", { case t: Token.LBRACKET => t })
 
   private def literalFloat: Parser[String] =
@@ -1378,6 +1384,8 @@ object Parser extends Parsers {
   private def rarrow = accept("->", { case t: Token.RARROW => t })
 
   private def rbrace = accept("}", { case t: Token.RBRACE => t })
+
+  private def rangle = accept(">", { case t: Token.RANGLE => t })
 
   private def rbracket = accept("]", { case t: Token.RBRACKET => t })
 

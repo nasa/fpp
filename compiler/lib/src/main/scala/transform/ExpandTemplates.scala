@@ -97,6 +97,14 @@ object ExpandTemplates extends AstUnitTransformer
     for ((_, ec) <- matchExprNode(a, e.e))
       yield ((), cloneNode(a, node, Ast.ExprUnop(e.op, ec)))
 
+  override def exprVectorNode(
+    a: Analysis,
+    node: AstNode[Ast.Expr],
+    e: Ast.ExprVector
+  ) =
+    for (result <- transformList(a, e.elts, matchExprNode))
+      yield ((), cloneNode(a, node, Ast.ExprVector(result)))
+
   override def exprSizeOfNode(
     a: Analysis,
     node: AstNode[Ast.Expr],

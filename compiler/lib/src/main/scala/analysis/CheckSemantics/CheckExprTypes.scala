@@ -227,6 +227,12 @@ object CheckExprTypes extends UseAnalyzer {
     }
   }
 
+  override def exprVectorNode(a: Analysis, node: AstNode[Ast.Expr], e: Ast.ExprVector) =
+    Left(SemanticError.InvalidType(
+      Locations.get(node.id),
+      "vector expressions are not yet supported"
+    ))
+
   override def exprUnopNode(a: Analysis, node: AstNode[Ast.Expr], e: Ast.ExprUnop) = {
     val loc = Locations.get(node.id)
     for {

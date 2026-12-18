@@ -290,6 +290,7 @@ object Lexer {
         case INTERFACE => Token.INTERFACE()
         case INTERNAL => Token.INTERNAL()
         case CHOICE => Token.CHOICE()
+        case LANGLE => Token.LANGLE()
         case LBRACE => Token.LBRACE()
         case LBRACKET => Token.LBRACKET()
         case LITERAL_FLOAT => Token.LITERAL_FLOAT(strVal)
@@ -321,6 +322,7 @@ object Lexer {
         case PRODUCT => Token.PRODUCT()
         case QUEUE => Token.QUEUE()
         case QUEUED => Token.QUEUED()
+        case RANGLE => Token.RANGLE()
         case RARROW => Token.RARROW()
         case RBRACE => Token.RBRACE()
         case RBRACKET => Token.RBRACKET()
@@ -530,6 +532,12 @@ object Lexer {
             case ')' | ']' | '}' =>
               // Fetch the next token to avoid this newline
               fetchToken()
+            case '>' =>
+              // A single '>' closes a vector, so it avoids the newline
+              // like ')', ']', and '}'. '>>' is a shift operator, so it
+              // does not.
+              if (nextCharIs('>')) token = EOL
+              else fetchToken()
             case _ => token = EOL
           }
         case '@' =>
@@ -566,14 +574,15 @@ object Lexer {
             token = LSHIFT
             nextChar()
           else
-            error("'<'")
+            token = LANGLE
+            eatNewlines()
         case '>' =>
           nextChar()
           if ch == '>' then
             token = RSHIFT
             nextChar()
           else
-            error("'>'")
+            token = RANGLE
         case '=' =>
           nextChar()
           token = EQUALS
@@ -821,6 +830,13 @@ object Lexer {
       }
 
       checkNoLetter()
+    }
+
+    /** Check whether the character after the current one is c */
+    private def nextCharIs(c: Char): Boolean = {
+      val lookahead = lookaheadReader()
+      lookahead.nextChar()
+      lookahead.ch == c
     }
 
     private def checkNoLetter(): Unit = {

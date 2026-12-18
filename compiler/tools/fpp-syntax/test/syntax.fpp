@@ -17,15 +17,15 @@ module DefinitionsAndSpecifiers {
   @< Array definition
 
   @ Vector definition with default length representation type
-  vector V = [10] U32
+  vector V = <10> U32
   @< Vector definition with default length representation type
 
   @ Vector definition with explicit length representation type
-  vector W = [10: U16] U32 default [ 1, 2 ] format "{} counts"
+  vector W = <10: U16> U32 default < 1, 2 > format "{} counts"
   @< Vector definition with explicit length representation type
 
   @ Vector definition with string element type
-  vector X = [3: U32] string size 80
+  vector X = <3: U32> string size 80
   @< Vector definition with string element type
 
   @ State machine outside a component
@@ -404,6 +404,18 @@ module Expressions {
   @ Struct
   constant structExp = { a = 1, b = 2, c = 3 }
   @< Struct
+
+  @ Vector
+  constant vectorExp = < 1, 2, 3 >
+  @< Vector
+
+  @ Empty vector
+  constant emptyVectorExp = < >
+  @< Empty vector
+
+  @ Nested vector
+  constant nestedVectorExp = [ < 0 >, < 1, 2 > ]
+  @< Nested vector
 
   @ SizeOf
   module SizeOf {

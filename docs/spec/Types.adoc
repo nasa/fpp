@@ -149,6 +149,17 @@ The type _T_ is called the *element type* of the
 anonymous array type.
 The integer _n_ is called the *size* of the anonymous array type.
 
+==== Anonymous Vector Types
+
+The type _<>_ _T_, where _T_ is a type, represents a sequence of zero or
+more elements, each of type _T_.
+The type _T_ is called the *element type* of the
+anonymous vector type.
+
+The type _< >_ is also an anonymous vector type.
+It is called the *empty anonymous vector type*.
+It represents the sequence of zero elements, and it has no element type.
+
 ==== Anonymous Struct Types
 
 The type _{_ stem:[m_1] _:_ stem:[T_1, ...,] stem:[m_n] _:_ stem:[T_n] _}_,
@@ -200,8 +211,12 @@ is one of the following:
 <<Types_Internal-Types_Anonymous-Array-Types,anonymous array type>> whose
 member type has numeric members.
 
-* A <<Types_Vector-Types,vector type>> whose element type has numeric
-members.
+* A <<Types_Vector-Types,vector type>> or
+<<Types_Internal-Types_Anonymous-Vector-Types,anonymous vector type>> whose
+element type has numeric members.
+
+* The <<Types_Internal-Types_Anonymous-Vector-Types,empty anonymous vector
+type>>.
 
 * A <<Types_Struct-Types,struct type>> or
 <<Types_Internal-Types_Anonymous-Struct-Types,anonymous struct type>> whose

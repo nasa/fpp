@@ -143,9 +143,11 @@ stem:[e_1] `[` stem:[e_2] `]`, the semantic analyzer does the following:
 
 . Compute the type stem:[T_1] of stem:[e_1].
 
-. Check that stem:[T_1] is an <<Types_Array-Types,array type>> or
-<<Types_Internal-Types_Anonymous-Array-Types,anonymous array type>>
-with element type stem:[T] and size stem:[n].
+. Check that stem:[T_1] is an <<Types_Array-Types,array type>>,
+<<Types_Internal-Types_Anonymous-Array-Types,anonymous array type>>,
+<<Types_Vector-Types,vector type>>, or
+<<Types_Internal-Types_Anonymous-Vector-Types,anonymous vector type>>
+with element type stem:[T].
 
 . Compute the type stem:[T_2] of stem:[e_2].
 
@@ -178,6 +180,40 @@ to the expression.
 ----
 constant a = { x = 1, y = 2.0 } # Type is { x: Integer, y: F64 }
 constant b = { x = 1, x = 2 } # Error
+----
+
+=== Vector Expressions
+
+To type a
+<<Expressions_Vector-Expressions,vector expression>>
+`<` stem:[e_1] `,` stem:[...] `,` stem:[e_n] `>`,
+the semantic analyzer does the following:
+
+. If stem:[n = 0], then assign the
+<<Types_Internal-Types_Anonymous-Vector-Types,empty anonymous vector type>>
+_< >_ to the expression.
+
+. Otherwise
+
+.. For each stem:[i in [1,n\]], compute the type stem:[T_i] of stem:[e_i].
+
+.. Compute the <<Type-Checking_Computing-a-Common-Type_Lists-of-Types,common type>>
+stem:[T] of the list of types stem:[T_i].
+
+.. Assign the <<Types_Internal-Types_Anonymous-Vector-Types,anonymous vector
+type>> _<>_ stem:[T] to the expression.
+
+*Examples:*
+
+[source,fpp]
+----
+constant a = < 1, 2, 3 > # Type is <> Integer
+constant b = < 1, 2, 3.0 > # Type is <> F64
+constant c = < > # Type is < >
+constant d = [ < 0 >, < 1, 2 > ] # Type is [2] <> Integer
+constant e = [ < >, < 1 > ] # Type is [2] <> Integer
+constant f = [ < 0 >, [ 1, 2 ] ] # Error
+constant g = [ < 0 >, 1 ] # Error
 ----
 
 === Unary Negation Expressions
@@ -380,20 +416,23 @@ if stem:[n = m] and stem:[T'_1] may be converted to stem:[T'_2].
 array type stem:[T_2] if stem:[T_1] may be converted to the member type of
 stem:[T_2].
 
-. An anonymous array type stem:[T_1 =] _[_ stem:[n] _]_ stem:[T'_1]
-may be converted to a <<Types_Vector-Types,vector type>> stem:[T_2]
-with element type stem:[T'_2] and maximum size stem:[m]
-if stem:[n <= m] and stem:[T'_1] may be converted to stem:[T'_2].
+. If stem:[T_1] or stem:[T_2] or both are
+<<Types_Vector-Types,vector types>>, then
+stem:[T_1] may be converted to stem:[T_2] if the conversion
+is allowed after replacing the vector type or types with
+structurally equivalent
+<<Types_Internal-Types_Anonymous-Vector-Types,anonymous vector types>>.
+A vector type with element type stem:[T] is structurally equivalent to
+the anonymous vector type _<>_ stem:[T].
 
-. A <<Types_Internal-Types_Numeric-Types,numeric type>>,
-  <<Types_The-Boolean-Type,Boolean type>>, <<Types_Enum-Types,enum type>>, or
-<<Types_String-Types,string type>> stem:[T_1] may be converted to a
-<<Types_Vector-Types,vector type>> stem:[T_2] if stem:[T_1] may be converted
-to the element type of stem:[T_2].
+. An anonymous vector type stem:[T_1 =] _<>_ stem:[T'_1]
+may be converted to the anonymous vector type
+stem:[T_2 =] _<>_ stem:[T'_2]
+if stem:[T'_1] may be converted to stem:[T'_2].
 
-. A <<Types_Vector-Types,vector type>> stem:[T_1] with element type
-stem:[T'_1] may be converted to a vector type stem:[T_2] with element type
-stem:[T'_2] if stem:[T'_1] may be converted to stem:[T'_2].
+. The
+<<Types_Internal-Types_Anonymous-Vector-Types,empty anonymous vector type>>
+_< >_ may be converted to any anonymous vector type.
 
 . If stem:[T_1] or stem:[T_2] or both are
 <<Types_Struct-Types,struct types>>, then
@@ -493,6 +532,22 @@ rules to resolve
 stem:[T'] and stem:[T''] to a common type stem:[T''']. Let stem:[T] be
 the
 array type _[_ stem:[n] _]_ stem:[T'''].
+
+. Otherwise if stem:[T_1] or stem:[T_2] or both are vector types,
+then replace the vector type or types with structurally equivalent
+anonymous vector types and reapply these rules.
+
+. Otherwise if stem:[T_1] and stem:[T_2] are both the empty anonymous vector
+type _< >_, then let stem:[T] be _< >_.
+
+. Otherwise if one of stem:[T_1] and stem:[T_2] is the empty anonymous vector
+type and the other one is an anonymous vector type stem:[T'], then let
+stem:[T] be stem:[T'].
+
+. Otherwise if stem:[T_1] and stem:[T_2] are anonymous vector types
+with element types stem:[T'_1] and stem:[T'_2], then apply these rules to
+resolve stem:[T'_1] and stem:[T'_2] to stem:[T'] and let stem:[T] be
+_<>_ stem:[T'].
 
 . Otherwise if stem:[T_1] or stem:[T_2] or both are struct types,
 then replace the struct type or types with structurally equivalent

@@ -74,6 +74,7 @@ object Token {
   final case class INTERFACE() extends Token
   final case class INTERNAL() extends Token
   final case class LBRACE() extends Token
+  final case class LANGLE() extends Token
   final case class LBRACKET() extends Token
   final case class LITERAL_FLOAT(str: String) extends Token
   final case class LITERAL_INT(str: String) extends Token
@@ -104,6 +105,7 @@ object Token {
   final case class PRODUCT() extends Token
   final case class QUEUE() extends Token
   final case class QUEUED() extends Token
+  final case class RANGLE() extends Token
   final case class RARROW() extends Token
   final case class RBRACE() extends Token
   final case class RBRACKET() extends Token
@@ -295,11 +297,13 @@ enum TokenId {
   case DOT
   case EOL
   case EQUALS
+  case LANGLE
   case LBRACE
   case LBRACKET
   case LPAREN
   case MINUS
   case PLUS
+  case RANGLE
   case RARROW
   case RBRACE
   case RBRACKET
